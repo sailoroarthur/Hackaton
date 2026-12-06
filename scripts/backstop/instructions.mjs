@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { Buffer } from "buffer/index.js";
 import { TOKEN_PROGRAM_ID } from "@solana/spl-token";
 import { PublicKey, SystemProgram, TransactionInstruction } from "@solana/web3.js";
 
@@ -14,9 +14,15 @@ function integer(value, signed = false) {
   return data;
 }
 
-function discriminator(namespace, name) {
-  return createHash("sha256").update(`${namespace}:${name}`).digest().subarray(0, 8);
-}
+// Discriminators are pinned by the generated Anchor IDL test.
+const DISCRIMINATORS = {
+  accept: [65, 150, 70, 216, 133, 6, 107, 4],
+  cancel: [232, 219, 223, 41, 219, 236, 220, 190],
+  exercise: [144, 79, 103, 64, 241, 78, 80, 174],
+  fund_offer: [128, 209, 213, 129, 94, 209, 230, 219],
+  reclaim: [44, 177, 236, 249, 145, 109, 163, 186],
+  Offer: [215, 88, 60, 71, 170, 162, 73, 229],
+};
 
 export function offerAddresses(maker, nonce) {
   const [offer] = PublicKey.findProgramAddressSync(
@@ -38,7 +44,7 @@ function instruction(name, keys, args = []) {
   return new TransactionInstruction({
     programId: BACKSTOP_PROGRAM_ID,
     keys,
-    data: Buffer.concat([discriminator("global", name), ...args]),
+    data: Buffer.concat([Buffer.from(DISCRIMINATORS[name]), ...args]),
   });
 }
 
@@ -110,7 +116,7 @@ export const reclaimOffer = (accounts) => release("reclaim", accounts);
 export function decodeOffer(rawData) {
   const data = Buffer.from(rawData);
   if (data.length < 186) throw new Error("Truncated offer account");
-  if (!discriminator("account", "Offer").equals(data.subarray(0, 8))) {
+  if (!Buffer.from(DISCRIMINATORS.Offer).equals(data.subarray(0, 8))) {
     throw new Error("Unexpected offer discriminator");
   }
   return {

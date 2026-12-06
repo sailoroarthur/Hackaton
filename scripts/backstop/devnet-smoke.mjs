@@ -144,7 +144,7 @@ if (fixture) {
   } else {
     const made = await client.send.createMarket({
       name: `Backstop devnet test ${new Date().toISOString().slice(0, 16)}`,
-      durationSecs: 3_600,
+      durationSecs: 3 * 86_400,
       initialPriceBps: 5_000,
       depositUsdc: 50,
     });

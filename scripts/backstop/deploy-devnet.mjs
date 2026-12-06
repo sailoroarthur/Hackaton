@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { statSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { calculateDeployBudget, PRIORITY_PRICE } from "./deploy-budget.mjs";
 import { BACKSTOP_PROGRAM_ID } from "./instructions.mjs";
 import { connectDevnet, readSigner } from "./rpc.mjs";
 
@@ -13,24 +14,23 @@ const payer = readSigner(deployerPath).publicKey;
 assert(readSigner(programPath).publicKey.equals(BACKSTOP_PROGRAM_ID), "Program signer does not match the declared Anchor ID");
 
 const binary = process.env.BACKSTOP_SO ?? "target/deploy/backstop.so";
-const length = statSync(binary).size;
+const bytes = readFileSync(binary);
+const length = bytes.length;
 const rpc = await connectDevnet();
 const existing = await rpc.getAccountInfo(BACKSTOP_PROGRAM_ID);
 assert(!existing, "A program account already exists. Verify its bytecode before using it.");
-const [programRent, bufferRent, programDataRent, balance] = await Promise.all([
-  rpc.getMinimumBalanceForRentExemption(36),
-  rpc.getMinimumBalanceForRentExemption(length + 37),
-  rpc.getMinimumBalanceForRentExemption(length + 45),
+const [estimate, balance] = await Promise.all([
+  calculateDeployBudget(rpc, payer, length, bytes),
   rpc.getBalance(payer),
 ]);
-const budget = programRent + bufferRent + programDataRent + 120_000_000;
+const budget = estimate.budgetLamports;
 console.log(JSON.stringify({
   cluster: "devnet",
   payer: payer.toBase58(),
   program: BACKSTOP_PROGRAM_ID.toBase58(),
   binaryBytes: length,
   balanceLamports: balance,
-  budgetLamports: budget,
+  ...estimate,
 }, null, 2));
 if (process.argv.includes("--check")) {
   process.exitCode = balance < budget ? 1 : 0;
@@ -41,10 +41,10 @@ if (process.argv.includes("--check")) {
     "--keypair", deployerPath,
     "--commitment", "confirmed",
     "program", "deploy", "--program-id", programPath,
-    "--max-len", String(length),
+    "--max-len", String(estimate.maxLength),
     "--max-sign-attempts", "2",
     "--use-rpc",
-    "--with-compute-unit-price", "1000",
+    "--with-compute-unit-price", String(PRIORITY_PRICE),
     "--output", "json",
     binary,
   ], { stdio: "inherit" });
