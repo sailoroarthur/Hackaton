@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { Keypair } from "@solana/web3.js";
 import { calculateDeployBudget, PRIORITY_PRICE } from "./deploy-budget.mjs";
 import { BACKSTOP_PROGRAM_ID } from "./instructions.mjs";
 import { connectDevnet, readSigner } from "./rpc.mjs";
@@ -32,17 +33,23 @@ console.log(JSON.stringify({
   program: BACKSTOP_PROGRAM_ID.toBase58(),
   binaryBytes: length,
   balanceLamports: balance,
+  shortfallLamports: Math.max(0, budget - balance),
   ...estimate,
 }, null, 2));
 if (process.argv.includes("--check")) {
   process.exitCode = balance < budget ? 1 : 0;
 } else {
   assert(balance >= budget, "Insufficient devnet SOL for deployment rent, staging buffer and smoke");
+  // An explicit buffer prevents the CLI from printing an ephemeral recovery phrase.
+  const bufferPath = resolve(walletDir, "deploy-buffer-keypair.json");
+  if (!existsSync(bufferPath)) {
+    writeFileSync(bufferPath, JSON.stringify(Array.from(Keypair.generate().secretKey)), { flag: "wx", mode: 0o600 });
+  }
   const result = spawnSync(process.env.BACKSTOP_SOLANA_BIN ?? "solana", [
     "--url", rpc.rpcEndpoint,
     "--keypair", deployerPath,
     "--commitment", "confirmed",
-    "program", "deploy", "--program-id", programPath,
+    "program", "deploy", "--program-id", programPath, "--buffer", bufferPath,
     "--max-len", String(estimate.maxLength),
     "--max-sign-attempts", "2",
     "--use-rpc",
