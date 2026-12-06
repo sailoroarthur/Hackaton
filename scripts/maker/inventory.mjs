@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { AccountLayout, TOKEN_PROGRAM_ID } from "@solana/spl-token";
-import { PublicKey, SYSVAR_CLOCK_PUBKEY, TransactionInstruction } from "@solana/web3.js";
+import { PublicKey, SystemProgram, SYSVAR_CLOCK_PUBKEY, TransactionInstruction } from "@solana/web3.js";
 import {
   BACKSTOP_PROGRAM_ID,
   decodeOffer,
@@ -112,7 +112,8 @@ export async function manageInventory({
   connection, signer, payer = signer, market, yesMint, collateralMint, marketEnd, makerCollateral, config, quoteTerms, reclaimOnly = false,
 }) {
   const maker = signer.publicKey;
-  const extraSigners = payer.publicKey.equals(maker) ? [] : [signer];
+  const sponsored = !payer.publicKey.equals(maker);
+  const extraSigners = sponsored ? [signer] : [];
   const slots = inventorySlots(config);
   const actions = { funded: [], reclaimed: [], offers: [], skipped: [] };
   const belongsToMarket = (item) => item.yesMint.equals(yesMint) && item.collateralMint.equals(collateralMint);
@@ -129,6 +130,11 @@ export async function manageInventory({
   }
 
   if (actions.reclaimed.length > 0) offers = await findMakerOffers(connection, maker);
+  const rentRequired = sponsored && !reclaimOnly
+    ? (await connection.getMinimumBalanceForRentExemption(OFFER_BYTES))
+      + (await connection.getMinimumBalanceForRentExemption(AccountLayout.span))
+      + (await connection.getMinimumBalanceForRentExemption(0))
+    : 0;
   for (const slot of reclaimOnly ? [] : slots) {
     const currentTime = await chainTime(connection);
     const sameSlot = offers.filter((offer) => offer.slotKey === slot.slotKey && belongsToMarket(offer));
@@ -159,7 +165,16 @@ export async function manageInventory({
     const nonce = nonceOf(slot.slotKey, latest + 1n);
     const { offer, vault } = offerAddresses(maker, nonce);
     const terms = { nonce, lot: slot.lot, payout, premium: premiumRaw, acceptUntil, exerciseUntil };
+    const funding = [];
+    if (sponsored) {
+      const makerBalance = await connection.getBalance(maker, "confirmed");
+      const shortage = rentRequired - makerBalance;
+      if (shortage > 0) {
+        funding.push(SystemProgram.transfer({ fromPubkey: payer.publicKey, toPubkey: maker, lamports: shortage }));
+      }
+    }
     const signature = await sendConfirmed(connection, payer, [
+      ...funding,
       fundOffer({ offer, vault, maker, yesMint, collateralMint, makerCollateral }, terms),
       fundingMemo(offer, market, quoted),
     ], extraSigners);

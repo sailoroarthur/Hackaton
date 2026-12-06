@@ -8,7 +8,7 @@ import {
   getOrCreateAssociatedTokenAccount,
   mintTo,
 } from "@solana/spl-token";
-import { Connection, Keypair, PublicKey } from "@solana/web3.js";
+import { Connection, Keypair, PublicKey, SystemProgram } from "@solana/web3.js";
 import {
   acceptOffer, BACKSTOP_PROGRAM_ID, decodeOffer, exerciseOffer,
 } from "../backstop/instructions.mjs";
@@ -66,8 +66,15 @@ test("local validator prefunds six offers, repeats idempotently, exercises, refi
 }, async () => {
   const connection = new Connection(validatorUrl, "confirmed");
   assert((await connection.getAccountInfo(BACKSTOP_PROGRAM_ID, "confirmed"))?.executable);
-  const [maker, holder] = await Promise.all([localWallet(connection), localWallet(connection)]);
+  const [maker, holder, sponsor] = await Promise.all([localWallet(connection), localWallet(connection), localWallet(connection)]);
   const accounts = await tokenFixture(connection, maker, holder);
+  const minimum = await connection.getMinimumBalanceForRentExemption(0);
+  const makerBalance = await connection.getBalance(maker.publicKey, "confirmed");
+  await sendConfirmed(connection, sponsor, [SystemProgram.transfer({
+    fromPubkey: maker.publicKey,
+    toPubkey: sponsor.publicKey,
+    lamports: makerBalance - minimum,
+  })], [maker]);
   const market = Keypair.generate().publicKey;
   const now = await chainTime(connection);
   const config = {
@@ -92,7 +99,7 @@ test("local validator prefunds six offers, repeats idempotently, exercises, refi
     carryRaw: lot / 200n,
   });
   const options = {
-    connection, signer: maker, market, ...accounts,
+    connection, signer: maker, payer: sponsor, market, ...accounts,
     marketEnd: now + 172_801, config, quoteTerms,
   };
   const first = await manageInventory(options);
