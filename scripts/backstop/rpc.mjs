@@ -17,14 +17,14 @@ export function readSigner(path) {
   return Keypair.fromSecretKey(Uint8Array.from(JSON.parse(readFileSync(path, "utf8"))));
 }
 
-export async function sendConfirmed(connection, payer, instructions, additionalSigners = []) {
+export async function sendConfirmed(connection, payer, instructions, additionalSigners = [], computeUnits = 250_000) {
   const lifetime = await connection.getLatestBlockhash();
   const transaction = new Transaction({
     feePayer: payer.publicKey,
     blockhash: lifetime.blockhash,
     lastValidBlockHeight: lifetime.lastValidBlockHeight,
   }).add(
-    ComputeBudgetProgram.setComputeUnitLimit({ units: 250_000 }),
+    ComputeBudgetProgram.setComputeUnitLimit({ units: computeUnits }),
     ComputeBudgetProgram.setComputeUnitPrice({ microLamports: 1_000 }),
     ...instructions,
   );

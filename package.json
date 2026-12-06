@@ -13,7 +13,8 @@
     "lint": "biome lint app",
     "test": "node --test app/test/*.test.mjs",
     "test:program": "node --test programs/backstop/test/*.test.mjs",
-    "smoke:devnet": "node scripts/backstop/devnet-smoke.mjs"
+    "smoke:devnet": "node scripts/backstop/devnet-smoke.mjs",
+    "deploy:devnet": "node scripts/backstop/deploy-devnet.mjs"
   },
   "devDependencies": {
     "@biomejs/biome": "2.3.11",

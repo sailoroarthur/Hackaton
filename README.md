@@ -38,11 +38,14 @@ cargo build-sbf --manifest-path programs/backstop/Cargo.toml -- --locked
 pnpm test:program
 ```
 
-For the headless devnet run, put distinct disposable keypairs named `deployer.json`, `maker.json`, `holder.json`, and `mover.json` outside the repository. The deployer needs devnet SOL for rent and transaction fees. The program at the declared ID must already be deployed. A new deployment under a different public key requires updating the Anchor config, Rust declaration and client constant together.
+For the headless devnet run, put distinct disposable keypairs named `deployer.json`, `maker.json`, `holder.json`, and `mover.json` outside the repository. The deployer needs devnet SOL for rent and transaction fees. For a new deployment, put the disposable program keypair in the same directory as `program.json`. A read-only preflight prints the exact artifact size, wallet balance and estimated deploy budget. A new deployment under a different public key requires updating the Anchor config, Rust declaration and client constant together.
 
 ```bash
-BACKSTOP_KEYS_DIR=/path/to/disposable-devnet-keys pnpm smoke:devnet --faucet-only
-BACKSTOP_KEYS_DIR=/path/to/disposable-devnet-keys BACKSTOP_EVIDENCE=/tmp/backstop-evidence.json pnpm smoke:devnet
+export BACKSTOP_KEYS_DIR=/path/to/disposable-devnet-keys
+pnpm deploy:devnet --check
+pnpm deploy:devnet
+pnpm smoke:devnet --faucet-only
+BACKSTOP_EVIDENCE=/tmp/backstop-evidence.json pnpm smoke:devnet
 ```
 
 The live runner uses real devnet pm-AMM trades and the project's on-chain exercise. The `--yes-fixture` fallback uses a locally controlled devnet SPL mint with a **replay** price scenario. It never presents the fixture as a pm-AMM fill. See [evidence and current limits](docs/05-evidence.md) for verified results. The public browser, one-tap burner and pre-funded maker inventory are separate release gates. The premium model uses a deterministic demo price rule. The contract is scoped to a full lot and two six-decimal legacy SPL mints. It has no automatic exercise.

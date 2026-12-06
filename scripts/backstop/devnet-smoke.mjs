@@ -28,7 +28,7 @@ import { connectDevnet, readSigner, sendConfirmed } from "./rpc.mjs";
 
 const require = createRequire(import.meta.url);
 const { AnchorProvider, Wallet } = require("@anchor-lang/core");
-const { PmAmmClient } = require("@pm-amm/sdk");
+const { CU, PmAmmClient, PROTOCOL_DAO } = require("@pm-amm/sdk");
 const PREDICT_PROGRAM = new PublicKey("GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y");
 const TEST_USDC = new PublicKey("3WQ8hCqTNwjrh8WzE2XyoZoUrd1miPcwWfMkmFPUMEWZ");
 const PREDICT_FAUCET = "https://pm-amm-devnet.vercel.app/api/faucet";
@@ -104,11 +104,11 @@ assert((await connection.getAccountInfo(BACKSTOP_PROGRAM_ID))?.executable, "Depl
 assert((await connection.getAccountInfo(PREDICT_PROGRAM))?.executable || fixture, "Predict devnet program missing");
 assert.equal((await getMint(connection, TEST_USDC, "confirmed", TOKEN_PROGRAM_ID)).decimals, 6);
 
-const prepare = [SystemProgram.transfer({
+const prepare = [maker, holder, mover].map((signer) => SystemProgram.transfer({
   fromPubkey: deployer.publicKey,
-  toPubkey: maker.publicKey,
+  toPubkey: signer.publicKey,
   lamports: 8_000_000,
-})];
+}));
 for (const [signer, amount] of [[maker, 30n * M], [holder, 15n * M], [mover, 100n * M]]) {
   prepare.push(
     addAta(TEST_USDC, signer),
@@ -137,6 +137,7 @@ if (fixture) {
     createMintToInstruction(yesMint, ata(yesMint, holder), deployer.publicKey, 10n * M),
   ], [mint]));
   before = 6 * Number(M);
+  evidence.entryCost = 6n * M;
 } else {
   if (process.env.BACKSTOP_MARKET) {
     market = new PublicKey(process.env.BACKSTOP_MARKET);
@@ -160,8 +161,10 @@ if (fixture) {
     addAta(yes, holder), addAta(no, holder), addAta(yes, maker), addAta(yes, mover), addAta(no, mover),
   ]));
   const beforeBuy = await tokenBalance(ata(yes, holder));
+  const collateralBeforeBuy = await tokenBalance(ata(TEST_USDC, holder));
   await swap("buy-yes", holder, "usdcToYes", 5_000_000);
   const actualPurchased = await tokenBalance(ata(yes, holder)) - beforeBuy;
+  evidence.entryCost = collateralBeforeBuy - await tokenBalance(ata(TEST_USDC, holder));
   assert(actualPurchased > 0n, "No YES tokens acquired");
   evidence.lot = actualPurchased;
   before = quoteSwap(await readMarket(), "yesToUsdc", Number(actualPurchased)).out;
@@ -178,6 +181,7 @@ async function readMarket() {
 async function swap(name, signer, direction, amountIn) {
   const state = await readMarket();
   const quote = quoteSwap(state, direction, amountIn);
+  assert(quote.out > 0 && minOutput(quote) > 0, "Predict did not quote a positive trade");
   const instruction = await client.ix.swap({
     signer: signer.publicKey,
     market,
@@ -186,7 +190,13 @@ async function swap(name, signer, direction, amountIn) {
     minOutput: minOutput(quote),
     creatorAuthority: state.authority,
   });
-  await record(name, await sendConfirmed(connection, deployer, [instruction], [signer]));
+  // Mirror send.swap's fee ATAs for the lower-level ix.swap path.
+  const feeOwners = [PROTOCOL_DAO];
+  if (!state.authority.equals(signer.publicKey)) feeOwners.push(state.authority);
+  const feeAccounts = feeOwners.map((owner) => createAssociatedTokenAccountIdempotentInstruction(
+    deployer.publicKey, getAssociatedTokenAddressSync(TEST_USDC, owner, true), owner, TEST_USDC,
+  ));
+  await record(name, await sendConfirmed(connection, deployer, [...feeAccounts, instruction], [signer], CU.HEAVY));
 }
 
 assert.equal((await getMint(connection, yesMint, "confirmed", TOKEN_PROGRAM_ID)).decimals, 6);
@@ -231,6 +241,11 @@ if (fixture) {
   assert(BigInt(after) < payout, "The staged trade did not push the same-lot quote below the floor");
 }
 evidence.marketQuote = { before, after, kind: fixture ? "REPLAY VALUES" : "real quotes from a controlled devnet move" };
+evidence.payoff = {
+  unprotectedPnl: BigInt(after) - evidence.entryCost,
+  grossPayout: payout,
+  netProtectedPnl: payout - premium - evidence.entryCost,
+};
 
 async function balances() {
   return {
