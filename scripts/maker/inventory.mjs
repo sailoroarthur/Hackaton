@@ -110,6 +110,7 @@ async function assertVault(connection, expected) {
 
 export async function manageInventory({
   connection, signer, payer = signer, market, yesMint, collateralMint, marketEnd, makerCollateral, config, quoteTerms, reclaimOnly = false,
+  send = (_name, instructions, signers) => sendConfirmed(connection, payer, instructions, signers),
 }) {
   const maker = signer.publicKey;
   const sponsored = !payer.publicKey.equals(maker);
@@ -122,7 +123,7 @@ export async function manageInventory({
 
   // Reclaim only this bot's expired offers. The local smoke may share its signer.
   for (const item of offers.filter((offer) => offer.slotKey !== null && belongsToMarket(offer) && isExpired(offer, now))) {
-    const signature = await sendConfirmed(connection, payer, [reclaimOffer({
+    const signature = await send(`reclaim-${item.offer}`, [reclaimOffer({
       ...item, maker, collateralMint, makerCollateral,
     })], extraSigners);
     assert.equal(await connection.getAccountInfo(item.vault, "confirmed"), null, "Reclaimed vault must close");
@@ -173,7 +174,7 @@ export async function manageInventory({
         funding.push(SystemProgram.transfer({ fromPubkey: payer.publicKey, toPubkey: maker, lamports: shortage }));
       }
     }
-    const signature = await sendConfirmed(connection, payer, [
+    const signature = await send(`inventory-${offer}`, [
       ...funding,
       fundOffer({ offer, vault, maker, yesMint, collateralMint, makerCollateral }, terms),
       fundingMemo(offer, market, quoted),

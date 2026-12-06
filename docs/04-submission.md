@@ -2,7 +2,11 @@
 
 [Official submission form](https://hackathons.solana.com/hackathons/perps-and-prediction-markets/submit). Submit today. Edits close Tue 8 Dec at 18:00 Brasília.
 
-## Form copy
+<!-- backstop-release:start -->
+The published app is in **REPLAY**. Use the REPLAY copy and script. The LIVE copy applies after the release command verifies deployment, exercise, and public Pages.
+<!-- backstop-release:end -->
+
+## Form copy · REPLAY
 
 | Field | Value |
 |---|---|
@@ -23,13 +27,26 @@
 >
 > Limitations: the published demonstration is labeled REPLAY. Settlement and inventory were exercised locally, and the devnet premium quote was read-only. Replay numbers are illustrative. The public Backstop devnet round-trip is pending funding and verification.
 
+## Form copy · LIVE
+
+| Field | Value |
+|---|---|
+| Project name | Outcome Backstop |
+| Tagline | Lock a price floor on YES. Keep the upside. |
+| Track, if shown | Main track |
+| Category, if shown | Prediction Markets |
+| Repository | https://github.com/sailoroarthur/Hackaton |
+| App / demo | https://sailoroarthur.github.io/Hackaton/ |
+| Video | [PASTE PUBLIC OR UNLISTED VIDEO URL] |
+| Team or social fields, if shown | Registered builder’s profile and solo team. |
+
 ### Description · LIVE
 
-Use the REPLAY description's first two paragraphs. After Step 2 and a clean browser pass, replace its limitations paragraph with:
-
-> The published app uses Solana devnet test assets. The linked exercise receipt shows both token transfers and before-and-after balances. The demo supports one Predict market, fixed lots and finite funded inventory. The price-drop control is a labeled scenario.
-
-Add the actual devnet receipt to the description. Enter the sponsor bounty only if the confirmed live path and its published requirements apply.
+> Outcome Backstop is a protective put on a fixed lot of YES prediction tokens. A maker reserves the full payout in a Solana vault. The trader pays a premium for the right to sell at a fixed strike before expiry and keeps the upside while holding YES. Exercise delivers the YES lot to the maker and collateral to the trader in one atomic transaction.
+>
+> Built during the hackathon: an Anchor escrow with fund, accept, exercise, reclaim and cancel; a maker refill and reclaim tool; a premium breakdown from confirmed, accrued pm-AMM state; and a browser demo comparing the same lot with and without the floor. The project reuses the MIT-licensed Predict pm-AMM program, SDK, quote helpers and devnet burner kit from sparkfun-labs.
+>
+> Limitations: the app uses Solana devnet test assets in one Predict market with fixed lots and two initial funded offer slots. The browser price-drop control is illustrative. The linked evidence includes the verified on-chain exercise and both token transfers. https://github.com/sailoroarthur/Hackaton/blob/main/docs/05-evidence.md
 
 ## 90-second video · REPLAY
 

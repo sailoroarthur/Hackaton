@@ -1,11 +1,14 @@
 # Outcome Backstop · Evidence
 
+<!-- backstop-release:start -->
+The public app uses **REPLAY** while deployment awaits devnet SOL. The program is built and tested on a local validator. The disposable fee payer previously showed 0 SOL and the funding check stopped before sending a transaction.
+<!-- backstop-release:end -->
+
 | Check | Result |
 |---|---|
 | Anchor SBF | Eight tests passed across generated IDL compatibility and seven lifecycle cases, covering all five instructions and atomic rollback. [Anchor CI](https://github.com/sailoroarthur/Hackaton/actions/workflows/program.yml) |
 | Devnet collateral | [Finalized faucet claim](https://solscan.io/tx/2rvP9mU1pYnTPX47urcLfN7STtTL3yPNi7VDJiEXtUXudhwn1cFJs22R3q58sHTz9Wg9YkHY8habWy2yG9QSVpCV?cluster=devnet), 1,000 mUSDC. The faucet later responded 429 and three CLI airdrops failed. |
-| Devnet deploy budget | The optimized sBPFv3 ELF is 216,056 bytes. `--max-len 248465` leaves 15% for upgrades. `solana rent` quoted 0.556673800 SOL for the raw ELF and 0.640242850 SOL for the ProgramData account including its 45-byte header. The Program account adds 0.000422300 SOL. The preflight budget is **0.773082950 devnet SOL**, including the deployment fee ceiling, smoke balance and six maker offers. [Verified sBPFv3 artifact and validator run](https://github.com/sailoroarthur/Hackaton/actions/runs/47711225017) |
-| Backstop devnet state | Reserved program ID `768L37YQMxcxpUPLirPhkZC9xTGLuQEVrf2jop93uB7o`. The deployment command stopped at its balance check before sending a transaction. At finalized slot `530253457`, the disposable fee payer `HFgkd5fpqoKAaYkVnbyTEFYPqQ2eHGDuYDUcrYf217bc` had 0 SOL and 1,000 mUSDC. The smoke and public inventory require a funded fee payer. |
+| Devnet deploy budget | The stripped sBPFv3 ELF is 216,056 bytes. `--max-len 216056` uses that exact capacity. The devnet preflight budget is **0.594183075 SOL** for the program, four smoke transactions on a fresh Predict market and two funded offers. It accounts for the metadata creation fees and credits the exercised vault rent against inventory funding. [Verified sBPFv3 artifact](https://github.com/sailoroarthur/Hackaton/actions/runs/47711489940) |
 | Live premium | Read-only Predict devnet market `13dYqw192U6NuzMvNEzvELoEHg8D8dSL5UxdXNoDmA87`, confirmed slot `530249447`. One YES at a 0.35 mUSDC gross floor for one hour. Spot 0.20, strike distance 0.15, premium 0.160544 mUSDC, fee-adjusted sell 0.194479 mUSDC and net floor 0.189456 mUSDC. No transaction was sent. [Raw quote snapshot](evidence/devnet-premium.json) |
 | Local maker | Six vaults held their exact gross payouts. Re-running refill created zero duplicates. The test exercised one offer, opened a replacement and reclaimed an expired offer. The sponsored run started the maker at the system account rent minimum. [Local replay evidence](evidence/local-maker.json) · [Sponsored run](evidence/local-maker-sponsored.json) |
 | Browser release | Public revision `51b9113784e322cfc4fe9c809e444dcd060d93b5` completed Protect → Simulate price drop → Exercise with the REPLAY label. At a 390-pixel viewport the results fit without horizontal scrolling. [Public REPLAY app](https://sailoroarthur.github.io/Hackaton/) · [Verified Pages run](https://github.com/sailoroarthur/Hackaton/actions/runs/47709904344) |
@@ -21,3 +24,10 @@
 | Vault escrow | 35 | 0 |
 
 The 5-unit premium was paid before this snapshot. The separate 60 entry and 8 sale quote are scenario values used in the replay. The program test forced a failed collateral transfer and verified rollback of the YES delivery. Local receipts have no public Solscan links.
+
+## Funding attempts
+
+- CLI 0.5 SOL returned `airdrop request failed`.
+- CLI 1 SOL after four seconds returned `airdrop request failed`.
+- Predict builder faucet finalized 1,000 mUSDC and returned `sol: 0`, `solSkipped: reserve`. [Receipt](https://solscan.io/tx/5vei3rQdtBt7PnuU2tmFz1ogcx7EhoUP48kZvjt9rm9VAATGDtmcqVPhraSVzehvQ4iAwEH5gEsympxpnyqr42g1?cluster=devnet)
+- Solana’s programmatic faucet returned HTTP 429 with a verification page.

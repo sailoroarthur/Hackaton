@@ -15,6 +15,8 @@
     "test:program": "node --test programs/backstop/test/*.test.mjs",
     "smoke:devnet": "node scripts/backstop/devnet-smoke.mjs",
     "deploy:devnet": "node scripts/backstop/deploy-devnet.mjs",
+    "go-live": "node scripts/backstop/go-live.mjs",
+    "test:go-live": "bash scripts/backstop/test-go-live.sh",
     "build:demo": "vite build --config app/vite.config.mjs",
     "dev:demo": "vite --config app/vite.config.mjs",
     "maker:devnet": "node scripts/maker/maker.mjs",

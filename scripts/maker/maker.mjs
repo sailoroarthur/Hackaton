@@ -10,7 +10,7 @@ import { PublicKey } from "@solana/web3.js";
 import { quoteConfirmedPool, readConfirmedPool } from "../../app/src/live-premium.mjs";
 import { BACKSTOP_PROGRAM_ID } from "../backstop/instructions.mjs";
 import { connectDevnet, readSigner, sendConfirmed } from "../backstop/rpc.mjs";
-import { manageInventory } from "./inventory.mjs";
+import { inventorySlots, manageInventory } from "./inventory.mjs";
 
 const require = createRequire(import.meta.url);
 const { AnchorProvider, Wallet } = require("@anchor-lang/core");
@@ -85,11 +85,12 @@ const report = await manageInventory({
   },
 });
 
-const manifest = { maker: maker.publicKey.toBase58(), market: market.toBase58() };
+const manifest = { cluster: "devnet", programId: BACKSTOP_PROGRAM_ID.toBase58(),
+  maker: maker.publicKey.toBase58(), market: market.toBase58(), offers: report.offers.map(({ offer }) => offer) };
 const publishIndex = process.argv.indexOf("--publish");
 if (publishIndex >= 0) {
   assert(process.argv[publishIndex + 1], "Specify a path after --publish");
-  assert(report.offers.length > 0, "Cannot publish an empty inventory");
+  assert.equal(report.offers.length, inventorySlots(config).length, "Cannot publish incomplete inventory");
   const target = resolve(process.argv[publishIndex + 1]);
   const stage = `${target}.${process.pid}.tmp`;
   mkdirSync(dirname(target), { recursive: true });

@@ -80,11 +80,12 @@ test("local validator prefunds six offers, repeats idempotently, exercises, refi
   const config = {
     ...productionConfig,
     lotRaw: ["100000000", "200000000"],
+    maxLockedOffers: 10,
     maxLockedCollateralRaw: "500000000",
     tiers: [
       { ...productionConfig.tiers[0], acceptSeconds: 12, exerciseSeconds: 60 },
       productionConfig.tiers[1],
-      productionConfig.tiers[2],
+      { ...productionConfig.tiers[1], id: 3 },
     ],
   };
   const quoteTerms = ({ lot, id, currentTime }) => ({

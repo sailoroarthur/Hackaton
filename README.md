@@ -10,6 +10,10 @@ Solana lets a separate Anchor program exchange existing SPL outcome tokens and r
 
 [Open Outcome Backstop](https://sailoroarthur.github.io/Hackaton/) · [Verified evidence and limitations](docs/05-evidence.md)
 
+<!-- backstop-release:start -->
+Public release status is **REPLAY**. The devnet deployment and funded inventory are pending funding.
+<!-- backstop-release:end -->
+
 **REPLAY** uses a local program test and illustrative prices. The same 100 YES cost 60 test units, the sell quote falls to 8, and the unprotected loss is 52. A 35 gross payout less a 5 premium gives 30 net proceeds and a 30 protected loss before network fees.
 
 **LIVE · DEVNET** is available after a configured Predict test market has a confirmed Backstop deployment and at least one verified, fully funded maker offer. The throwaway burner signs only on devnet. The price-drop control is a scenario. The buy, protection and exercise receipts, when available, are actual devnet transactions.
@@ -52,11 +56,10 @@ cargo build-sbf --arch v3 --tools-version v1.57 --optimize-size \
   --features no-log-ix-name --manifest-path programs/backstop/Cargo.toml -- --locked
 export BACKSTOP_KEYS_DIR=/path/to/disposable-devnet-keys
 pnpm deploy:devnet --check
-pnpm deploy:devnet
-BACKSTOP_EVIDENCE=/tmp/backstop-evidence.json pnpm smoke:devnet
+pnpm go-live
 ```
 
-The deploy and smoke commands check the devnet genesis. Deploy allocates the binary length plus 15% upgrade space. The budget check includes program rent, staging write fees, the smoke balance and six maker offers. See the [maker runbook](scripts/maker/README.md) for inventory setup, refill and reclaim. The smoke fixture option `--yes-fixture` is labeled separately from an actual pm-AMM market.
+`pnpm go-live` verifies the devnet genesis and prints the exact funding shortfall. It allocates the stripped ELF length, runs the four-transaction smoke, funds two maker offers and publishes after checks pass. The journal in the disposable key directory resumes from finalized transactions and the staging buffer. The host defaults to the existing disposable key directory and Agave installation. For another host, set `BACKSTOP_KEYS_DIR` and `BACKSTOP_SOLANA_BIN`. Use `pnpm test:go-live` for the isolated local fixture and Git publication test. See the [maker runbook](scripts/maker/README.md) for refill and reclaim.
 
 ## What was built during the hackathon
 

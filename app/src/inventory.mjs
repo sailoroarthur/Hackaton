@@ -31,7 +31,9 @@ export async function getLiveInventory() {
   if (!response.ok) return null;
 
   const config = await response.json();
-  if (!config || typeof config.maker !== "string" || typeof config.market !== "string") return null;
+  if (config?.cluster !== "devnet" || config.programId !== BACKSTOP_PROGRAM_ID.toBase58() ||
+      typeof config.maker !== "string" || typeof config.market !== "string" ||
+      !Array.isArray(config.offers) || config.offers.length !== 2 || new Set(config.offers).size !== 2) return null;
   const maker = new PublicKey(config.maker);
   const market = new PublicKey(config.market);
 
@@ -45,28 +47,25 @@ export async function getLiveInventory() {
   const now = Math.floor(Date.now() / 1_000);
   if (state.endTs.toNumber() <= now) return null;
   const yesMint = client.yesMint(market);
-  const entries = await connection.getProgramAccounts(BACKSTOP_PROGRAM_ID, {
-    commitment: "confirmed",
-    filters: [
-      { dataSize: 186 },
-      { memcmp: { offset: 8, bytes: maker.toBase58() } },
-      { memcmp: { offset: 72, bytes: yesMint.toBase58() } },
-    ],
-  });
+  const addresses = config.offers.map((id) => new PublicKey(id));
+  const entries = await connection.getMultipleAccountsInfo(addresses, "confirmed");
   const candidates = [];
-  for (const entry of entries) {
+  for (const [index, account] of entries.entries()) {
+    if (!account?.owner.equals(BACKSTOP_PROGRAM_ID)) continue;
+    const pubkey = addresses[index];
     let terms;
     try {
-      terms = decodeOffer(entry.account.data);
+      terms = decodeOffer(account.data);
     } catch {
       continue;
     }
     const { offer, vault } = offerAddresses(terms.maker, terms.nonce);
     if (terms.state !== "open" || !terms.collateralMint.equals(DEVNET.usdcMint) ||
-        !entry.pubkey.equals(offer) || terms.acceptUntil <= BigInt(now) ||
+        !terms.yesMint.equals(yesMint) || !terms.maker.equals(maker) ||
+        !pubkey.equals(offer) || terms.acceptUntil <= BigInt(now) ||
         terms.exerciseUntil <= terms.acceptUntil ||
         terms.exerciseUntil >= BigInt(state.endTs.toNumber())) continue;
-    candidates.push({ ...terms, id: entry.pubkey.toBase58(), pubkey: entry.pubkey, vault });
+    candidates.push({ ...terms, id: pubkey.toBase58(), pubkey, vault });
   }
 
   const checked = candidates.slice(0, 24);
