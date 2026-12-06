@@ -1,0 +1,13 @@
+node_modules/
+dist/
+coverage/
+target/
+.anchor/
+.env
+.env.*
+!.env.example
+*-keypair.json
+*wallet.json
+*.pem
+*.key
+.DS_Store
