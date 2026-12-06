@@ -8,10 +8,10 @@
 |---|---|
 | Project name | Outcome Backstop |
 | Tagline | Lock a price floor on YES. Keep the upside. |
-| Track | Perps and Prediction Markets · Main track |
+| Track, if shown | Main track |
 | Category, if shown | Prediction Markets |
 | Repository | https://github.com/sailoroarthur/Hackaton |
-| App / demo | https://sailoroarthur.github.io/Hackaton/ · REPLAY mode until devnet inventory and a full browser flow are confirmed |
+| App / demo | https://sailoroarthur.github.io/Hackaton/ |
 | Video | [PASTE PUBLIC OR UNLISTED VIDEO URL] |
 | Team or social fields, if shown | Registered builder’s profile and solo team. |
 
