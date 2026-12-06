@@ -16,7 +16,7 @@ The submitted app is **REPLAY - illustrative prices**. Use the REPLAY form copy.
 | Category, if shown | Prediction Markets |
 | Repository | https://github.com/sailoroarthur/Hackaton |
 | App / demo | https://sailoroarthur.github.io/Hackaton/ |
-| Video | [PASTE PUBLIC OR UNLISTED VIDEO URL] |
+| Video | https://raw.githubusercontent.com/sailoroarthur/Hackaton/main/docs/demo.mp4 |
 | Team or social fields, if shown | Registered builder’s profile and solo team. |
 
 ### Description · REPLAY
@@ -74,10 +74,6 @@ Use this template once public devnet execution is verified.
 | 69–83s | Open the verified Solscan exercise receipt and highlight both token transfers. | “Here is the confirmed devnet receipt. It shows both token transfers in the same transaction. The original position comes from SparkFun Labs’ open-source pm-AMM.” |
 | 83–90s | Show end card and app link. | “Outcome Backstop. Lock a price floor on YES. Keep the upside.” |
 
-## Recording and submission
+## Submission
 
-1. Record the REPLAY demo at 1280×720. Use large numbers, show mode and cluster badges, and keep keys and private paths off-screen.
-2. Follow the matching timeline. Keep the first comparison within five seconds. For LIVE, use a verified exercise receipt and both actual balance deltas. For REPLAY, show local tests and label the sample prices.
-3. Trim to 90 seconds, add captions, upload public or unlisted, and check the watch link in a signed-out window.
-4. Sign in to the submission form, paste the fields and choose the matching copy. The public repo meets the one-link minimum. Add the video when uploaded.
-5. Click Submit today. Reopen the entry and keep the confirmation. Update it before close if the devnet proof arrives.
+The completed 90-second REPLAY video uses a 1280×720 Playwright recording of the published app and burned-in captions. Paste the REPLAY fields into the official form and submit. [Video](https://raw.githubusercontent.com/sailoroarthur/Hackaton/main/docs/demo.mp4) · [Submission form](https://hackathons.solana.com/hackathons/perps-and-prediction-markets/submit)

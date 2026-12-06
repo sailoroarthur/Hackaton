@@ -8,7 +8,7 @@ Solana lets a separate Anchor program exchange existing SPL outcome tokens and r
 
 ## Try the demo
 
-[Open Outcome Backstop](https://sailoroarthur.github.io/Hackaton/) · [Verified evidence and limitations](docs/05-evidence.md)
+[Open Outcome Backstop](https://sailoroarthur.github.io/Hackaton/) · [Watch the 90-second REPLAY demo](https://raw.githubusercontent.com/sailoroarthur/Hackaton/main/docs/demo.mp4) · [Verified evidence and limitations](docs/05-evidence.md)
 
 <!-- backstop-release:start -->
 Public release status is **REPLAY - illustrative prices**. Settlement and maker inventory were verified on a local Solana validator. A separate premium snapshot reads confirmed Predict devnet pool state. Public devnet trading and exercise remain unverified.
