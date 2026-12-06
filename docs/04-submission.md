@@ -46,7 +46,7 @@ The published app is in **REPLAY**. Use the REPLAY copy and script. The LIVE cop
 >
 > Built during the hackathon: an Anchor escrow with fund, accept, exercise, reclaim and cancel; a maker refill and reclaim tool; a premium breakdown from confirmed, accrued pm-AMM state; and a browser demo comparing the same lot with and without the floor. The project reuses the MIT-licensed Predict pm-AMM program, SDK, quote helpers and devnet burner kit from sparkfun-labs.
 >
-> Limitations: the app uses Solana devnet test assets in one Predict market with fixed lots and two initial funded offer slots. The browser price-drop control is illustrative. The linked evidence includes the verified on-chain exercise and both token transfers. https://github.com/sailoroarthur/Hackaton/blob/main/docs/05-evidence.md
+> Limitations: the app uses Solana devnet test assets in one Predict market with fixed lots and two initial funded offer slots. A fresh browser wallet depends on faucet availability, and the price-drop control is illustrative. The linked evidence includes the verified on-chain exercise and both token transfers. https://github.com/sailoroarthur/Hackaton/blob/main/docs/05-evidence.md
 
 ## 90-second video · REPLAY
 

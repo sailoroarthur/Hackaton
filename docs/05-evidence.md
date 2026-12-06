@@ -25,6 +25,19 @@ The public app uses **REPLAY** while deployment awaits devnet SOL. The program i
 
 The 5-unit premium was paid before this snapshot. The separate 60 entry and 8 sale quote are scenario values used in the replay. The program test forced a failed collateral transfer and verified rollback of the YES delivery. Local receipts have no public Solscan links.
 
+## `pnpm test:go-live`
+
+An empty local wallet blocked before sending. The harness funded exactly the quoted local minimum and interrupted the first run after finalized exercise. On resume the local test used the remaining quoted amount, then finished with zero SOL. The holder delivered 10 fixture YES and received 4.8 fixture collateral. The local Git remote received generated docs and the fixture manifest. The third run preserved the same revision. [Local balances, offer PDAs and signatures](evidence/local-go-live.json)
+
+```text
+PASS smoke LOCAL VALIDATOR FIXTURE · illustrative prices · 4 transactions
+PASS inventory 2 funded vaults
+PASS local Git publication 4a62b93b93d56eba15ee02c2de0cfbcd7cf7437e
+PASS balance 0.000000000 SOL · required 0.000000000 SOL
+PASS local release proof: 4 smoke receipts, 2 funded offers and both exercise transfers
+PASS release resumed after interruption; second publish preserved the revision
+```
+
 ## Funding attempts
 
 - CLI 0.5 SOL returned `airdrop request failed`.
