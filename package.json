@@ -16,7 +16,10 @@
     "smoke:devnet": "node scripts/backstop/devnet-smoke.mjs",
     "deploy:devnet": "node scripts/backstop/deploy-devnet.mjs",
     "build:demo": "vite build --config app/vite.config.mjs",
-    "dev:demo": "vite --config app/vite.config.mjs"
+    "dev:demo": "vite --config app/vite.config.mjs",
+    "maker:devnet": "node scripts/maker/maker.mjs",
+    "test:maker": "bash scripts/maker/test-local.sh",
+    "quote:devnet": "node scripts/pm-amm/live-quote.mjs"
   },
   "devDependencies": {
     "@biomejs/biome": "2.3.11",

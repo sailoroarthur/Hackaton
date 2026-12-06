@@ -9,6 +9,7 @@ on:
       - 'programs/**'
       - 'scripts/backstop/**'
       - 'scripts/pm-amm/**'
+      - 'scripts/maker/**'
       - 'package.json'
       - 'pnpm-lock.yaml'
       - 'pnpm-workspace.yaml'
@@ -22,6 +23,7 @@ on:
       - 'programs/**'
       - 'scripts/backstop/**'
       - 'scripts/pm-amm/**'
+      - 'scripts/maker/**'
       - 'package.json'
       - 'pnpm-lock.yaml'
       - 'pnpm-workspace.yaml'
@@ -60,6 +62,8 @@ jobs:
         run: cargo build-sbf --manifest-path programs/backstop/Cargo.toml -- --locked
       - name: Run program lifecycle and rollback checks
         run: pnpm test:program
+      - name: Verify independent maker funding on a fresh validator
+        run: pnpm test:maker
       - name: Record program hash
         run: sha256sum target/deploy/backstop.so
       - uses: actions/upload-artifact@v4

@@ -1,0 +1,10 @@
+{
+  "lotRaw": ["4000000", "8000000"],
+  "maxLockedOffers": 10,
+  "maxLockedCollateralRaw": "30000000",
+  "tiers": [
+    { "id": 1, "spotFactorBps": 5500, "acceptSeconds": 36000, "exerciseSeconds": 43200 },
+    { "id": 2, "spotFactorBps": 7500, "acceptSeconds": 72000, "exerciseSeconds": 86400 },
+    { "id": 3, "spotFactorBps": 9500, "acceptSeconds": 108000, "exerciseSeconds": 129600 }
+  ]
+}

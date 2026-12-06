@@ -45,7 +45,7 @@ export async function calculateDeployBudget(rpc, payer, length, binary) {
     return value;
   }
 
-  const [programRent, programDataRent, offerRent, tokenRent, singleMaxFee, doubleMaxFee, inventoryFee, smokeDoubleFee] = await Promise.all([
+  const [programRent, programDataRent, offerRent, tokenRent, singleMaxFee, doubleMaxFee, standardFee, makerFee, marketCreationFee] = await Promise.all([
     rpc.getMinimumBalanceForRentExemption(36),
     rpc.getMinimumBalanceForRentExemption(maxLength + 45),
     rpc.getMinimumBalanceForRentExemption(186),
@@ -54,12 +54,13 @@ export async function calculateDeployBudget(rpc, payer, length, binary) {
     fee(2, 1_400_000),
     fee(1, 250_000),
     fee(2, 250_000),
+    fee(1, 0),
   ]);
   // Loader-v3 drains the staging buffer back to the payer before allocating ProgramData.
   const inventoryRent = OFFER_COUNT * (offerRent + tokenRent) + 2 * tokenRent;
   const fees = writes * singleMaxFee + 2 * doubleMaxFee
-    + OFFER_COUNT * inventoryFee
-    + 3 * inventoryFee + 3 * smokeDoubleFee + 3 * singleMaxFee;
+    + OFFER_COUNT * makerFee
+    + 2 * standardFee + marketCreationFee + 3 * makerFee + 2 * doubleMaxFee;
   return {
     maxLength,
     writes,

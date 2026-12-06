@@ -1,0 +1,152 @@
+{
+  "mode": "LOCAL VALIDATOR TEST",
+  "programId": "768L37YQMxcxpUPLirPhkZC9xTGLuQEVrf2jop93uB7o",
+  "assetSource": "Locally minted six-decimal fixture assets, no Predict trade",
+  "inventory": [
+    {
+      "offer": "3h1Aqvk3cvZ8qHG3GJUWY9nNacuksTV2aMLXQeqrTik1",
+      "vault": "3VGnampbLxnzhEyagGggXoBH7womktqNQnEpsQDfp8Jg",
+      "lotRaw": "200000000",
+      "payoutRaw": "80000000",
+      "premiumRaw": "10000000",
+      "acceptUntil": 1796667469,
+      "exerciseUntil": 1796681869,
+      "vaultBalanceRaw": "80000000"
+    },
+    {
+      "offer": "BUtQnnhroamMqvXoY8PZFbh3BDKSsEb7yL9hB7jaG22M",
+      "vault": "AhdSsaLvynsWMXvRtiyv4YFJQegnWymzxqHKBkNrguob",
+      "lotRaw": "100000000",
+      "payoutRaw": "40000000",
+      "premiumRaw": "5000000",
+      "acceptUntil": 1796667468,
+      "exerciseUntil": 1796681868,
+      "vaultBalanceRaw": "40000000"
+    },
+    {
+      "offer": "BWMMiUdpX21YD8omDR1B686gdqVpQACL1XDPb96P179x",
+      "vault": "BKtaFMSkU7YPdoMoRDsY9qcumZg8KRudLVjDWZECJdTP",
+      "lotRaw": "200000000",
+      "payoutRaw": "90000000",
+      "premiumRaw": "10000000",
+      "acceptUntil": 1796703471,
+      "exerciseUntil": 1796725071,
+      "vaultBalanceRaw": "90000000"
+    },
+    {
+      "offer": "D462zNRYdBg5SQHxBn1oa9ng7JMt1bUBamxqExRQsdsz",
+      "vault": "sKoWVdTgPQ8e9NzP7oBGSqVHipPxTsMtXKYbGVfcCpN",
+      "lotRaw": "200000000",
+      "payoutRaw": "70000000",
+      "premiumRaw": "10000000",
+      "acceptUntil": 1796595478,
+      "exerciseUntil": 1796595526,
+      "vaultBalanceRaw": "70000000"
+    },
+    {
+      "offer": "Fd5UabXDWCag3hhvdK1MX8yKXU4FyoNYD2DLbZee8e4U",
+      "vault": "9kjzUyeyXreWqgfb4iznjsC9zeEsMHunHj8TsGv5GQ54",
+      "lotRaw": "100000000",
+      "payoutRaw": "35000000",
+      "premiumRaw": "5000000",
+      "acceptUntil": 1796595477,
+      "exerciseUntil": 1796595525,
+      "vaultBalanceRaw": "35000000"
+    },
+    {
+      "offer": "Grv83e4DR5mWeHgqSKA6EDpis6ei6XQAoX2jRomM9WGd",
+      "vault": "9aTxis4kAtuX21rLvc7SUV4Zy5qjYqaaKABrdwZzv7m6",
+      "lotRaw": "100000000",
+      "payoutRaw": "45000000",
+      "premiumRaw": "5000000",
+      "acceptUntil": 1796703470,
+      "exerciseUntil": 1796725070,
+      "vaultBalanceRaw": "45000000"
+    }
+  ],
+  "initialFundingSignatures": [
+    {
+      "offer": "Fd5UabXDWCag3hhvdK1MX8yKXU4FyoNYD2DLbZee8e4U",
+      "vault": "9kjzUyeyXreWqgfb4iznjsC9zeEsMHunHj8TsGv5GQ54",
+      "signature": "ei4KZojjiLPXtqvxyEJVv5RZvaoZv86DSbiJdkXSn4oakG8rESv55DX46B9g7CWdJmz788TNVpDHiSnhC5e6yyV"
+    },
+    {
+      "offer": "D462zNRYdBg5SQHxBn1oa9ng7JMt1bUBamxqExRQsdsz",
+      "vault": "sKoWVdTgPQ8e9NzP7oBGSqVHipPxTsMtXKYbGVfcCpN",
+      "signature": "3pUx6ti6PzqMuFbcNuGkK1GHrQsW1mbjpcBgGaw7cZLn5meff5W78P39X2euKJKtShGTVcppqKvTVf76frc8Fp3w"
+    },
+    {
+      "offer": "BUtQnnhroamMqvXoY8PZFbh3BDKSsEb7yL9hB7jaG22M",
+      "vault": "AhdSsaLvynsWMXvRtiyv4YFJQegnWymzxqHKBkNrguob",
+      "signature": "3YuhB6gbydiBL8azCskyDPyLbhCGmEG7Q4pbo8tpBoWusgirDVr8g5Q5AdQqSsy4K9Qs2gWWzbFeiNN8tfQKpqG7"
+    },
+    {
+      "offer": "3h1Aqvk3cvZ8qHG3GJUWY9nNacuksTV2aMLXQeqrTik1",
+      "vault": "3VGnampbLxnzhEyagGggXoBH7womktqNQnEpsQDfp8Jg",
+      "signature": "4Ubjot2QXc2r2LADxJPULFCqhh6DAsiybLuk59rYawaofgDCWvVvWDhKvoYTMKZ7G78kU39ebcoxcM8Trb2CovvK"
+    },
+    {
+      "offer": "Grv83e4DR5mWeHgqSKA6EDpis6ei6XQAoX2jRomM9WGd",
+      "vault": "9aTxis4kAtuX21rLvc7SUV4Zy5qjYqaaKABrdwZzv7m6",
+      "signature": "3By53DRdtfBxQHKYuvHF9yj5FHfn95wfoT2jcAEGkXMSb4qsAsueUrXR7Q4a3fqBfXbtS6EYDJJY8B52Xp7VNzoC"
+    },
+    {
+      "offer": "BWMMiUdpX21YD8omDR1B686gdqVpQACL1XDPb96P179x",
+      "vault": "BKtaFMSkU7YPdoMoRDsY9qcumZg8KRudLVjDWZECJdTP",
+      "signature": "2tMp6KW5yEuF4THh8WC5zWAoS8gwLHuQH3CRaRekAmk999jeXNW4x5B8FYvHuawzZ2cSpcNqPPi4LpeWLybE2xaU"
+    }
+  ],
+  "repeatedRefillFundingCount": 0,
+  "selectedOffer": {
+    "offer": "Fd5UabXDWCag3hhvdK1MX8yKXU4FyoNYD2DLbZee8e4U",
+    "vault": "9kjzUyeyXreWqgfb4iznjsC9zeEsMHunHj8TsGv5GQ54",
+    "lotRaw": "100000000",
+    "payoutRaw": "35000000",
+    "premiumRaw": "5000000",
+    "acceptUntil": 1796595477,
+    "exerciseUntil": 1796595525,
+    "vaultBalanceRaw": "35000000"
+  },
+  "acceptSignature": "4yBoiy8Wxp3zNG9vtwA6QzVmNJNKHhrgTB1FfHviRwRSBP24ua5TD5XbG13e3u5RKzUVnMmF7pnpbcTAN9bsGwPy",
+  "exerciseSignature": "5epJ3nPhaaDMrVCXiWGmYYdhBsN2gt7M7xx2J7ZFejZCWCoVsccFU6AFGQLuV38ABKhtKm5oHwhULz5yNasakeEQ",
+  "before": {
+    "holderYes": "100000000",
+    "holderCollateral": "5000000",
+    "makerYes": "0",
+    "makerCollateral": "65000000",
+    "vault": "35000000"
+  },
+  "after": {
+    "holderYes": "0",
+    "holderCollateral": "40000000",
+    "makerYes": "100000000",
+    "makerCollateral": "65000000",
+    "vault": "0"
+  },
+  "refillSignatures": [
+    {
+      "offer": "gKnAyzsp7WEKLz6jiJJ6uBGsYUw1cAV5o1eKQo96MD8",
+      "vault": "E9vfnZJgdu9aBntnCuSNA8KX9r2CuVjY4NRmPU1cQBip",
+      "signature": "6m1BRMF1NAkPhesRYBmZdy2DugR7G3Gk7XGCEvSRdXfNne6cpadKKMa9gnqSuMqzzZhJSC1ZYxtAAYqkNf7Toja"
+    }
+  ],
+  "reclaimSignatures": [
+    {
+      "offer": "D462zNRYdBg5SQHxBn1oa9ng7JMt1bUBamxqExRQsdsz",
+      "signature": "5DE28D42xPzp5kqsgpqZbLoNtvXidCETr92foXEMfHz3Bg1ugpcNkzhN62Spyf5QVruQX9LfjyWEvVapjdBCSD3A"
+    }
+  ],
+  "replay": {
+    "lotRaw": "100000000",
+    "entryCostRaw": "60000000",
+    "simulatedSellRaw": "8000000",
+    "premiumRaw": "5000000",
+    "payoutRaw": "35000000",
+    "premiumPartsRaw": {
+      "intrinsic": "0",
+      "time": "2500000",
+      "impact": "2000000",
+      "carry": "500000"
+    }
+  }
+}

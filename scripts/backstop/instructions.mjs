@@ -24,6 +24,8 @@ const DISCRIMINATORS = {
   Offer: [215, 88, 60, 71, 170, 162, 73, 229],
 };
 
+export const FUND_OFFER_DISCRIMINATOR = Object.freeze(DISCRIMINATORS.fund_offer);
+
 export function offerAddresses(maker, nonce) {
   const [offer] = PublicKey.findProgramAddressSync(
     [Buffer.from("offer"), maker.toBuffer(), integer(nonce)],
