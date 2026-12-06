@@ -4,9 +4,10 @@ import { ComputeBudgetProgram, Keypair, PublicKey, Transaction, TransactionInstr
 const LOADER = new PublicKey("BPFLoaderUpgradeab1e11111111111111111111111");
 export const OFFER_COUNT = 6;
 export const PRIORITY_PRICE = 1_000;
+export const SMOKE_MIN_BALANCE_LAMPORTS = 120_000_000;
 
 export async function calculateDeployBudget(rpc, payer, length, binary) {
-  const maxLength = length * 2;
+  const maxLength = Math.ceil(length * 115 / 100);
   const signer = Keypair.generate().publicKey;
   const buffer = Keypair.generate().publicKey;
   const recentBlockhash = (await rpc.getLatestBlockhash()).blockhash;
@@ -45,28 +46,27 @@ export async function calculateDeployBudget(rpc, payer, length, binary) {
     return value;
   }
 
-  const [programRent, programDataRent, offerRent, tokenRent, singleMaxFee, doubleMaxFee, standardFee, makerFee, marketCreationFee] = await Promise.all([
+  const [programRent, programDataRent, offerRent, tokenRent, singleMaxFee, doubleMaxFee, makerFee] = await Promise.all([
     rpc.getMinimumBalanceForRentExemption(36),
     rpc.getMinimumBalanceForRentExemption(maxLength + 45),
     rpc.getMinimumBalanceForRentExemption(186),
     rpc.getMinimumBalanceForRentExemption(165),
     fee(1, 1_400_000),
     fee(2, 1_400_000),
-    fee(1, 250_000),
     fee(2, 250_000),
-    fee(1, 0),
   ]);
   // Loader-v3 drains the staging buffer back to the payer before allocating ProgramData.
   const inventoryRent = OFFER_COUNT * (offerRent + tokenRent) + 2 * tokenRent;
-  const fees = writes * singleMaxFee + 2 * doubleMaxFee
-    + OFFER_COUNT * makerFee
-    + 2 * standardFee + marketCreationFee + 3 * makerFee + 2 * doubleMaxFee;
+  const deploymentFees = writes * singleMaxFee + 2 * doubleMaxFee;
+  // Keep enough SOL after deploy for the existing smoke check and six maker offers.
+  const smokeAndInventory = SMOKE_MIN_BALANCE_LAMPORTS + inventoryRent + OFFER_COUNT * makerFee;
   return {
     maxLength,
     writes,
     programRentLamports: programRent + programDataRent,
     inventoryRentLamports: inventoryRent,
-    feeBudgetLamports: fees,
-    budgetLamports: programRent + programDataRent + inventoryRent + fees,
+    deploymentFeeBudgetLamports: deploymentFees,
+    smokeAndInventoryReserveLamports: smokeAndInventory,
+    budgetLamports: programRent + programDataRent + deploymentFees + smokeAndInventory,
   };
 }

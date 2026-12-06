@@ -25,6 +25,7 @@ import {
   offerAddresses,
 } from "./instructions.mjs";
 import { connectDevnet, readSigner, sendConfirmed } from "./rpc.mjs";
+import { SMOKE_MIN_BALANCE_LAMPORTS } from "./deploy-budget.mjs";
 
 const require = createRequire(import.meta.url);
 const { AnchorProvider, Wallet } = require("@anchor-lang/core");
@@ -99,7 +100,8 @@ if (preflight) {
   console.log(format({ deployer: deployer.publicKey.toBase58(), lamports: await connection.getBalance(deployer.publicKey), collateralRaw: await tokenBalance(sponsorCollateral) }));
   process.exit(0);
 }
-assert(await connection.getBalance(deployer.publicKey) >= 120_000_000, `Fund ${deployer.publicKey} with devnet SOL (before faucet: ${sol} lamports)`);
+assert(await connection.getBalance(deployer.publicKey) >= SMOKE_MIN_BALANCE_LAMPORTS,
+  `Fund ${deployer.publicKey} with devnet SOL (before faucet: ${sol} lamports)`);
 assert((await connection.getAccountInfo(BACKSTOP_PROGRAM_ID))?.executable, "Deploy and verify Backstop first");
 assert((await connection.getAccountInfo(PREDICT_PROGRAM))?.executable || fixture, "Predict devnet program missing");
 assert.equal((await getMint(connection, TEST_USDC, "confirmed", TOKEN_PROGRAM_ID)).decimals, 6);

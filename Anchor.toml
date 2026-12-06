@@ -1,5 +1,5 @@
 [toolchain]
-anchor_version = "0.32.1"
+anchor_version = "0.32.2"
 
 [programs.localnet]
 backstop = "768L37YQMxcxpUPLirPhkZC9xTGLuQEVrf2jop93uB7o"

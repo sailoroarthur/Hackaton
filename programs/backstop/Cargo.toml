@@ -19,5 +19,5 @@ custom-heap = []
 custom-panic = []
 
 [dependencies]
-anchor-lang = "=0.32.1"
-anchor-spl = { version = "=0.32.1", default-features = false, features = ["token"] }
+anchor-lang = "=0.32.2"
+anchor-spl = { version = "=0.32.2", default-features = false, features = ["token"] }

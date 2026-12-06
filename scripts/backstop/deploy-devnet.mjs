@@ -16,6 +16,8 @@ assert(readSigner(programPath).publicKey.equals(BACKSTOP_PROGRAM_ID), "Program s
 const binary = process.env.BACKSTOP_SO ?? "target/deploy/backstop.so";
 const bytes = readFileSync(binary);
 const length = bytes.length;
+assert(length >= 64 && bytes.readUInt32BE(0) === 0x7f454c46 && bytes.readUInt32LE(48) === 3,
+  "Devnet requires an sBPFv3 ELF. Build Backstop with cargo build-sbf --arch v3.");
 const rpc = await connectDevnet();
 const existing = await rpc.getAccountInfo(BACKSTOP_PROGRAM_ID);
 assert(!existing, "A program account already exists. Verify its bytecode before using it.");
