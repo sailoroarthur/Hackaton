@@ -1,32 +1,42 @@
 # Phase 2 · Outcome Backstop
 
-**User.** A prediction trader holding 100 YES tokens in a thin market several hours before resolution. The trader wants time for their thesis to play out without relying on finding a bid later. A market maker can quote the trader a price for that right and earn a premium.
+**User and problem.** A prediction trader holds a fixed lot of YES before a scheduled event or resolution. The pm-AMM curve continues to quote while the market is tradable, but the price and sale proceeds can fall sharply. The trader wants a known exit floor until expiry while keeping the upside of holding YES. A protective put gives the trader that choice for an upfront premium.
 
-**Why now.** Predict exposes transferable outcome mints and a runnable devnet market. A separate program can hold collateral and settle a sale of those mints without asking the venue for a fill or replacing its market or resolver. The first integration targets one verified YES mint from one pm-AMM market.
-
-**Core flow.** Buy a fixed lot of actual pm-AMM YES tokens → read a maker offer with its exact funded vault amount → accept and pay premium once → compare a real sell quote for that same lot to the contract payout → exercise before deadline → verify outcome-token and collateral deltas and view the Solana Explorer receipt. A purchased right stays live even if the venue's quote disappears. The maker posts the offer outside the trader flow. The app offers a link to the reference market as a buy fallback.
+**Core flow.** Buy YES on Predict pm-AMM → maker bot prices and fully funds a fixed-lot put → holder accepts and pays the premium → show unprotected and protected P&L for the same lot after a price drop → holder exercises before expiry or keeps the YES position. A signed exercise transfers YES to the maker and releases the fixed collateral amount to the holder atomically. The position can still gain value while the holder keeps it. After the exercise deadline the holder's remaining position is unprotected.
 
 ```mermaid
 flowchart LR
-    M[Maker wallet] -->|Deposit fixed payout| A[Anchor offer and PDA vault]
-    U[Trader wallet] -->|Buy outcome tokens| P[Predict pm-AMM]
-    P -->|Real outcome tokens| U
-    UI[React app] -->|Read sell quote and offer| R[Solana RPC]
-    R --> P
-    R --> A
-    UI -->|Show terms and request signature| U
-    U -->|Accept then exercise| A
-    A -->|Collateral to holder| U
-    A -->|Outcome tokens to maker| M
-    R -->|Confirmed signature and balance deltas| UI
+    P[Predict pm-AMM] -->|Pool reserves and clock| B[Maker bot and premium model]
+    B -->|Reserve full strike payout| V[Anchor offer and PDA vault]
+    P -->|Buy YES| U[Devnet burner wallet]
+    V -->|Funded offer and terms| A[React payoff and premium breakdown]
+    P -->|Same-lot sell quote| A
+    A -->|Accept or exercise| U
+    U -->|Sign premium payment or deliver YES| V
+    V -->|Payout on exercise| U
+    V -->|Receive YES or reclaim unused reserve| B
 ```
 
-**On-chain.** The new Anchor program has a fixed-lot funded offer and four operations. `fund_offer` creates the maker+nonce PDA and PDA-owned vault and transfers exactly `payout_raw` from the maker. `accept_offer` requires Open and chain time before `accept_until`, pins the buyer as holder and pays the premium once. `exercise` requires Active, the holder signature and chain time strictly before `exercise_until`; it transfers the full lot holder → maker and `payout_raw` vault → holder in one atomic transaction. `reclaim` lets the maker cancel while Open or reclaim a timed-out Active offer at or after expiry. Exercise and reclaim share the offer lock. A failed transfer rolls back the entire operation. Validate `0 < lot`, `0 < payout`, `0 ≤ premium < payout`, `now < accept_until < exercise_until`, distinct mints, all signer/PDA/authority/mint bindings, canonical vault and exact transfer quantities. Ensure donations of dust cannot block exercise or reclamation. Maker settlement ATA is created or verified when funding, and may be recreated idempotently if closed. Pin test collateral; bind the supported outcome mint against the configured pm-AMM market in the reference UI and setup script. The generic program trusts the participant's chosen outcome mint, and the demo UI only offers the verified one. Seed the market end after all demo offer expiries.
+**Settlement.** `fund_offer` creates the maker+nonce PDA and vault and transfers exactly the gross payout. `accept_offer` requires Open before `accept_until`, binds the holder, and transfers the premium once. `exercise` requires Active, the holder signature and chain time strictly before `exercise_until`. It moves the entire lot holder → maker and fixed payout vault → holder together. `reclaim` lets the maker recover an unaccepted offer or an expired Active offer; the bot waits until `accept_until` for an unaccepted offer and `exercise_until` for an accepted one. The holder's price and deadline are immutable once accepted. Validate checked raw amounts, signer, token program, mints, canonical vault, token authorities and PDA constraints. Enforce pm-AMM market and mint provenance in the app and bot. Require the offer to expire before the verified market end. Support six-decimal legacy SPL assets in the demo configuration. Simulation, capped priority fees, confirmed signatures and exact token deltas apply throughout.
 
-**Off-chain.** Vite/React screen, pm-AMM SDK and upstream exact quote helper, Solana RPC via `@solana/kit` for reads and receipt checks, wallet or devnet burner for signing. Legacy web3.js/Anchor adapter isolated for the pm-AMM SDK. Offer/clock/vault and transaction deltas come from the devnet ledger. The venue quote is indicative until the user signs a swap. Test examples use pm-AMM mUSDC. The optional Pyth SOL/USD context carries source time and confidence. Keeper and Blink upgrades are optional at the last cut.
+## Premium model
 
-**Payoff.** Example only: 100 YES acquired for 60 mUSDC, one 5 mUSDC premium, 35 mUSDC reserved. If the executable venue quote later falls to 8, the holder can receive 35 gross by exercising. Net floor after the premium is 30 before network fees, or a loss of 30 on the 60 entry cost. Gross exercise advantage over selling is 27 after the premium is already sunk. If the venue pays 50, selling beats 35; if the holder still holds a winning 100-token lot until redemption, settlement would pay 100 gross. Replay uses these sample amounts. Live demo uses actual quotes and deltas.
+One shared implementation in [`app/src/premium.ts`](../app/src/premium.ts). The maker reads a confirmed, unresolved market account and gets accrued reserves and effective liquidity from the upstream `marketState(market, quoteTime)` helper. Obtain snapshot time from the confirmed account context and validate freshness against current chain time. The adapter verifies both six-decimal mints. The quote rejects stale snapshots (>30 seconds), future snapshots, invalid inputs, nonpositive terms, terms over 48 hours, exercise at or beyond the market end, and premiums at or above the payout. The signed offer has a short acceptance window and binds the fixed premium to its terms.
 
-**MVP limits and risks.** One mint, full-lot offers, no perpetuals, lending, partial exercise, off-chain order matching, liquidity subsidies, automated exercise, pooled underwriting, production integration or mainnet funds. A holder must retain or reacquire the lot and land the exercise before expiry. The maker funds the entire payout and takes the token's downside. The fixture creator can resolve its own mock event. The small public test inventory may be consumed, and demo setup must restore it. No integration is claimed for forecast/Token-2022 transfer fees or hooks.
+- Let `N` be the raw six-decimal YES quantity, `R` the raw collateral payout, `K = R/N` the strike per YES, `S = priceFromReserves(x, y, L)` the live marginal YES price, and `T` time to exercise expiry in days.
+- Probe a hypothetical YES buy with `estimateSwapOutput(x, y, L, max(1, floor(N*S)), "yes")`. Use `priceAfter` as a directional liquidity input. The pinned helper is an approximate, fee-unaware **buy** estimate. Use upstream `quoteSwap(market, "yesToUsdc", lotRaw, quoteTime)` and verified swap limits for the executable sale comparison. [Predict SDK reference](https://predict-pm-amm.dev/llms.txt) · [Exact quote helper](https://predict-pm-amm.dev/helpers/pm-amm-helpers.ts)
 
-**What's new during this hackathon.** The funded offer state machine, atomic exercise and verification client, fixed-lot quote comparison and self-serve devnet flow are the proposed new work. Predict's market, pricing curve, SPL tokens, SDK, faucet and manual resolution are reused. Anchor and Solana SDKs are third-party components. Update this statement before submission to match the actual commit and receipts.
+| Component | Charge in raw collateral units, rounded up individually |
+|---|---|
+| Intrinsic | `N × max(K − S, 0)` |
+| Time and strike distance | `R × 0.10 × sqrt(T) × max(0, 1 − max(S − K, 0)/0.25)` |
+| Pool impact | `N × min(0.05, max(0, probe.priceAfter − S))` |
+| Collateral carry | `R × 0.02 × T` |
+
+Sum the four charges in integer raw units. UI shows price, strike distance `K − S`, term, components, total premium, gross payout and net floor after premium. The funded offer's integer premium is authoritative. The bot links metadata to the offer PDA and the app reconciles it against the offer account before displaying the breakdown. These demo coefficients are a deterministic quoting heuristic. Pricing reads run off-chain and exercise is price-independent.
+
+**Payoff.** Replay example: the same 100 YES cost 60 mUSDC, the fee-adjusted market quote after the drop is 8 mUSDC, the strike pays 35 mUSDC, and the illustrative premium is 5 mUSDC. Unprotected loss is 52, protected exercise proceeds are 35 gross / 30 after premium, and protected loss is 30 before network fees. If the holder instead sells for 80 during the window, protected P&L is +15 after premium, preserving the market upside less the premium. Live amounts come from actual fills, offer terms and vault deltas.
+
+**Maker and signer roles.** The devnet maker bot quotes, deposits the full payout, and reclaims after expiry with a dedicated local signer. It caps the number and total value of open/active offers and reconciles state before retries or replenishment. The browser uses SparkFun Labs' `useBurnerWallet` for a faucet-funded devnet holder. Fees, test mints, browser signing, and replay status are labeled. Use a separate mainnet CLI only for the capped video round-trip after devnet passes. Keep the clip signer keys and all RPC credentials outside the repo and browser.
+
+**What’s new.** Outcome Backstop's Anchor protective-put escrow and atomic exercise, premium model and breakdown, maker quote/fund/reclaim automation, and same-lot payoff and receipt UI adapted to the burner kit. The open-source [sparkfun-labs/pm-amm](https://github.com/sparkfun-labs/pm-amm) program, curve, market creation/resolution, outcome mints, SDK, quote helpers, faucet and `useBurnerWallet` kit are upstream components. Verify features and receipts against the release commit before using shipped-work wording.

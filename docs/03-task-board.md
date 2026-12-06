@@ -1,69 +1,99 @@
 # Phase 3 · Task board and exact agent prompts
 
-Start P0-A, P0-B, P0-C and P0-E together. Start P0-D when A provides fixed program/mint references and B gives IDL and a deployed program. Start P0-F once D has a confirmed devnet exercise and E has published the matching build. P1 issues stay unassigned until P0 is green and their cut lines are still open.
+Start [#1](https://github.com/sailoroarthur/Hackaton/issues/1) and [#2](https://github.com/sailoroarthur/Hackaton/issues/2) in parallel. [#4](https://github.com/sailoroarthur/Hackaton/issues/4) proves the devnet lifecycle before live wiring for [#9](https://github.com/sailoroarthur/Hackaton/issues/9), [#10](https://github.com/sailoroarthur/Hackaton/issues/10) and [#11](https://github.com/sailoroarthur/Hackaton/issues/11). Burner and maker run in parallel after the headless evidence. [#12](https://github.com/sailoroarthur/Hackaton/issues/12) is the separate video-only capture after those checks. [#7](https://github.com/sailoroarthur/Hackaton/issues/7) and [#8](https://github.com/sailoroarthur/Hackaton/issues/8) are cuttable extras.
 
-## P0-A · Prove the Predict devnet lifecycle
+## P0-A · Prove the Predict devnet YES lifecycle
 
-**Owner and paths** Codex, `scripts/pm-amm/`. Parallel with B, C and E.
+**Owner and paths.** Codex, `scripts/pm-amm/`. Parallel with B.
 
-**Acceptance** Pin the exact SDK version and checked signature of the installed API. Reproduce funded disposable devnet wallet, market and real buy. Return market PDA, exact collateral/outcome mints and token program, lot, executable sell quote and receipt. An existing reference market is acceptable. Put only public IDs in the fixture.
+**Acceptance.** Pin the SDK and prove a real devnet buy. Record program and market, mint owners and decimals, actual acquired lot, exact same-lot sell quote and confirmed explorer receipt. Verify the public demo can use a market whose end is after the put expiry.
 
-> Implement the Predict pm-AMM integration spike for Outcome Backstop under scripts/pm-amm only. Read docs/02-spec.md, the official hackathon kit at https://predict-pm-amm.dev/hackathon.md and the installed SDK declarations. Resolve the positional/object swap discrepancy via the actual pinned package and a devnet trade. Use a disposable devnet wallet stored outside Git. Verify program executable, both mint owners/decimals and full-lot balance. Use the upstream exact quote helper to quote a same-lot sell after the purchase. Save reproducible steps, transaction signature, program/market/mints, lot and fee units. If publishing a fixture, include only public devnet addresses. Report live evidence and any remaining provider blockers.
+> Prove the Predict pm-AMM devnet YES purchase before integrating the browser or bot. Read the Phase 2 spec and the upstream kit. Use a throwaway devnet wallet, verify the program executable and the legacy six-decimal YES/collateral mints, and acquire a lot with slippage protection. Record the actual acquired amount and confirmed explorer receipt. Fetch a same-lot fee-adjusted SELL with the exact quote helper. Save only public fixture IDs and signatures. Return the SDK version, verified API shape and reproducible commands.
 
-## P0-B · Implement, test and deploy the Anchor offer
+## P0-B · Implement and deploy the Anchor protective-put escrow
 
-**Owner and paths** Codex and Playground AI, `programs/`. Parallel with A, C and E. The owner merges and controls the devnet upgrade authority.
+**Owner and paths.** Codex and Playground AI, `programs/`. Parallel with A.
 
-**Acceptance** Create/fund, accept, exercise and reclaim pass in integration tests. Cover wrong mint and authorities, duplicate accept/exercise, expired offer, maker early reclaim, insufficient tokens, dust and rollback. Verify ability to recreate a closed maker destination account. Commit the reviewed public IDL and verify deployed devnet program account.
+**Acceptance.** Fund, accept, exercise and reclaim pass. Test authentication, mint substitution, dust, timeout/cutoffs, duplicate actions, insufficient YES, and full rollback. The accepted terms cannot change. Commit the reviewed IDL and verify the deployed devnet executable. The keeper cannot exercise.
 
-> Implement the fixed-lot funded offer described in docs/02-spec.md under programs/ only. Start with a Playground-compatible Anchor build and declare dependencies verified against its compiler. Use the smallest safe state machine, verified legacy SPL Token accounts, maker+nonce PDA and chain time. All transfers are checked and atomic. Exercise moves the exact lot and payout without a quote or oracle. Add integration tests for every acceptance criterion on this issue, and verify complete balance deltas after failures. Return toolchain versions, reviewed IDL, test commands and logs. Deploy to devnet only through the owner-controlled wallet and report program ID and deployment receipt.
->
-> Playground AI prompt: Build this Anchor fixed-lot funded offer on devnet. Use the account schema and invariants in the pasted Phase 2 spec. Confirm the compiler and Token CPI versions before editing. Implement fund, accept, exercise and reclaim with exact transfer_checked quantities, a maker+nonce PDA and strict clock guards. Write success and rollback tests before proposing a deploy. Keep all keys in the Playground wallet and export Rust and IDL only. Return the program ID, cluster and transaction link.
+> Implement the fixed-lot funded put in docs/02-spec.md under programs/. Start devnet-first in Solana Playground or the pinned Anchor CLI. Require the full gross payout in the PDA vault and freeze lot, premium, strike payout and expiries. Use checked transfer and exact mint/authority bindings. The exercise transfers both legs in one transaction. Implement reclaim windows and test boundary equality, wrong authority or mint, double exercise, dust and rollback. Return the devnet program ID, IDL, tests and deployment receipt. Keep deployment keys outside Git.
 
-## P0-C · Build the responsive holder screen and replay
+## P0-C · Build the same-lot payoff UI and labeled replay
 
-**Owner and paths** Copilot coding agent, `app/src/view/`, `app/src/replay/` and presentation tests. Parallel with A, B and E.
+**Owner and paths.** Copilot, `app/src/view/` and `app/src/replay/`. Use sample props until D, I, and J are available.
 
-**Acceptance** Mobile and desktop show same-lot sell quote, verified fund amount, premium, expiry, gross and net payoff. Replay uses integer amounts and no signing. Pending, failed, expired and missing-offer states remain understandable. Use fixture data until D wires the adapter.
+**Acceptance.** First screen displays unprotected loss, gross protected payout and net protected loss for the same YES lot and price-drop scenario. Show a higher-price case with retained upside less premium, explicit expiry, actual sale quote, and separate states for replay, loading, failure and confirmed. Reserve the separate premium component UI for #9.
 
-> Build the responsive Outcome Backstop holder screen and deterministic replay in app/src/view and app/src/replay. Read docs/02-spec.md and reuse the payoff math in app/src/payoff.ts. Show the market sale quote and fixed payment side by side with lot, expiry, premium, vault status and a wallet action slot. Include testable empty, expired, pending, failure, confirmed and replay states. Replay has a fixed seed and never requests a signature or links a sample transaction. Use the fixture props and avoid touching program, chain adapter or workflow files. Return mobile/desktop verification and test results.
+> Build the responsive holder view and deterministic replay. Reuse app/src/payoff.ts. For the same YES lot and entry cost, show unprotected P&L beside exercise payout and protected P&L after premium. Show that the holder can choose to retain the higher-price position and surface the exact expiry. Replay uses a fixed fixture with no signatures or live balance claims. Return desktop/mobile checks and avoid touching app/src/view/premium/ to keep #9 isolated.
 
-## P0-D · Wire signing, simulation and devnet evidence
+## P0-D · Prove the complete headless devnet put
 
-**Owner and paths** Codex, `app/src/chain/`, plus script-side Backstop integration under `scripts/backstop/`. Depends on A and B. Coordinates the typed view interface with C.
+**Owner and paths.** Codex, `scripts/backstop/` and shared chain client. Depends on A and B. Gates I, J and K.
 
-**Acceptance** Separate the compatibility adapter, use a verified wallet and cluster, simulate before send, use capped fees, confirm lifetime and exact deltas. Run real fund, buy, accept and exercise transactions and provide a public explorer link for each. Verify four related actions with at least two distinct wallets and raw token balance diffs. Supply a no-RPC replay and a visible offers-exhausted state via C.
+**Acceptance.** Confirm real buy, full payout funding, paid acceptance, exercise and separate reclaim. Use different maker and holder wallets. Verify actual token deltas, exact mint, chain time and failed live simulation path. Save confirmed explorer links.
 
-> Wire the reviewed IDL and Predict fixture into Outcome Backstop. Own app/src/chain and scripts/backstop only. Use @solana/kit for RPC and proof reads, and isolate the pinned pm-AMM Anchor/web3.js bridge. Simulate before sign/send, cap priority fee, handle 429 and blockhash expiration, and reconcile signature status before retry. Verify exact maker and holder token deltas on devnet before reporting success. Seed 5–10 maker offers if test funds and limits permit. Return reproducible smoke commands, signatures and public explorer links. Coordinate view props with issue P0-C.
+> Wire the reviewed Backstop IDL to a test holder and maker on devnet. Acquire a real pm-AMM YES lot and run fund, accept and exercise with fixed smoke terms. Reclaim a different expired offer. Use simulation and capped priority fees, check status before resending, and compare exact token deltas from confirmation. Return separate maker and holder public IDs and all confirmed signatures, with no secrets. Complete this gate before browser, maker automation or video-only mainnet work.
 
-## P0-E · Set up and verify GitHub Pages release
+## P0-E · Publish the devnet release to GitHub Pages
 
-**Owner and paths** Copilot coding agent, `.github/workflows/`, `app/` build config only. Start scaffolding in parallel. Publish after D and C give a usable target.
+**Owner and paths.** Copilot, workflow and app build config. Publish when C, D, I, J, K are ready.
 
-**Acceptance** CI checks are real and pass on main. Pages serializes deploys, uses artifact run ID and attempt, and verifies exact artifact and served commit SHA. Published site opens in an incognito browser and works under the project subpath.
+**Acceptance.** CI checks build, typecheck, lint and tests. Pages serializes deploys, uses uniquely named artifacts per run and attempt, verifies served SHA and keeps cluster pinned to devnet. Incognito and mobile boot without an installed wallet.
 
-> Prepare Vite/GitHub Pages release for the public Hackaton repository. Read docs/03-build-plan.md and GitHub's custom Pages workflow docs. Keep existing CI checks, extend them to the runtime app and Anchor workspace when available, and deploy only after checks. Use Pages' project base and least-privilege permissions. Serialize to github-pages, use a unique artifact name that includes run ID and attempt, pass it to deploy-pages explicitly, and verify the deployed build-info.json matches the exact SHA with bounded retries. Validate workflow syntax using actionlint and verify the executed jobs and served URL. Touch workflow and build config only.
+> Prepare GitHub Pages under /Hackaton/ using docs/03-build-plan.md. Deploy only the devnet Vite app after CI, use a unique artifact name for each attempt and serialize deployments. Assert the deployed build-info.json SHA. Keep the mainnet CLI out of the build and confirm clean-browser startup. Validate workflow syntax and report the actual served SHA and URL.
 
-## P0-F · Verify public UX and package submission
+## P0-F · Verify the release and record submission evidence
 
-**Owner and paths** Codex with builder recording and upload access, `docs/evidence/`, README and submission copy. Depends on D and E. Drafting can start earlier.
+**Owner and paths.** Codex with builder, `docs/evidence/`, README and submission. Depends on E and uses L's clip if verified.
 
-**Acceptance** Confirm incognito desktop and mobile working, trace on-chain receipts, reproduce seeded replay, verify video runs 90 seconds and links open. Report actual unique tester counts if observed. Submit with correct new work and third-party disclosures.
+**Acceptance.** Public incognito desktop and mobile runs confirm fresh burner, live bot quote, confirmed put and labeled replay. First 20 seconds show loss versus floor on the same YES lot. Verify video links, exact new-work wording and sparkfun-labs attribution. Include a verified mainnet clip or use the clearly labeled devnet fallback at its cut line.
 
-> Audit Outcome Backstop using the exact public build SHA and the checklist in docs/04-submission.md. Verify live mode with an empty browser and mobile viewport, the no-signing replay and confirmed devnet token deltas. Record real explorer links and tester outcomes, preserve only verified evidence. Fill README and submission copy from the actual release. Prepare the 90-second timeline and hand it to the recorder if browser/audio capture or upload is unavailable. Leave account-only actions to the signed-in owner.
+> Audit the public devnet release and docs/04-submission.md against the actual commit. Check one-tap burner setup, pricing reconciliation, funded exercise, proven reclaim, no-signing replay, and explorer links. Edit the first 20 seconds for unprotected loss versus floor-protected payout and upside on the same lot. Keep footage from a controlled devnet price move and the isolated mainnet take clearly labeled. Include only verified links and accurate upstream/new-work credits.
 
-## P1-G · Add read-only Pyth context and status
+## P1-G · Add optional Pyth context and read-only keeper
 
-**Owner and paths** Copilot coding agent, `keeper/` and `app/src/context/`. Only after P0. Parallel with H.
+**Owner and paths.** Copilot, `keeper/` and `app/src/context/`. Cuttable after the core and capture gates.
 
-**Acceptance** Read a verified Pyth SOL/USD feed with timestamp and confidence, show a safe stale/unavailable state, and add read-only demo status. The feature can be removed without affecting the exercise flow.
+**Acceptance.** Verify feed ID and age, disclose confidence and staleness, and expose non-mutating diagnostics. Maker already handles core reclaim.
 
-> Add optional read-only Pyth SOL/USD context and demo health checks. Read the current Pyth Price Feeds docs, verify the feed ID, exact API schema and configured provider. If public access is not available, keep the panel disabled. Show timestamp, confidence and stale/unavailable state. Use keeper/ only for read-only status and use no private keys. Do not change program settlement, transaction composition or demo success gates.
+> Add optional Pyth SOL/USD context and read-only monitoring. Verify the current Pyth API and show timestamp/confidence and unavailable states. Do not sign transactions, reclaim or become a pricing or settlement dependency. Drop this issue if core release or capture slips.
 
-## P1-H · Add a Solana Action offer preview
+## P1-H · Add optional Solana Action preview
 
-**Owner and paths** Codex, separate service under `scripts/actions/`. Only after P0. Parallel with G.
+**Owner and paths.** Codex, isolated `scripts/actions/`. Cuttable after the core and capture gates.
 
-**Acceptance** Conform to published Action GET/POST/headers and cluster metadata, validate exact program/mints/terms, simulate returned transaction, browser fallback always works. Use a devnet-compatible test renderer. Skip public Blink claims without support.
+**Acceptance.** Verify current Action protocol and devnet support. Keep public site fallback working. Pin all terms and simulate a returned unsigned action.
 
-> Implement an optional devnet Action preview for one funded offer. Read https://solana.com/developers/docs/tools/actions and verify the SDK version, required CORS and network headers, GET metadata and POST request/response contracts. On POST build and simulate the unsigned acceptance transaction for the exact allowlisted paid offer and requester wallet. The client signs. Do not let a URL override program, cluster, collateral, mint or amounts. Keep the static site link as the fallback. If the chosen Blink client doesn't render devnet, demonstrate with a verified local renderer or leave disabled and document why.
+> Add an optional devnet offer preview using documented Solana Actions APIs. Fetch the exact funded contract and reject caller-supplied overrides of cluster, program or terms. Only produce an unsigned simulated accept transaction. Verify a supported devnet renderer and retain the public app fallback. Drop if core or capture slips.
+
+## P0-I · Wire live pm-AMM premium pricing and breakdown
+
+**Owner and paths.** Codex or Copilot, `app/src/premium.ts`, `app/src/view/premium/` and pricing/adapter tests. The unit-tested model is checked in. Live wiring follows #4.
+
+**Acceptance.** After #4, price from real confirmed accrued reserves using the pinned math and preserve model tests. Reject stale, closed and unsupported markets. Show spot, strike distance, time, intrinsic, time value, pool impact, collateral carry and total. Test exact sum, integer rounding, term/strike/liquidity sensitivity and UI reconciliation to the funded offer. Use the exact sell helper for displayed unprotected proceeds.
+
+> Wire the checked-in quotePutPremium in app/src/premium.ts to confirmed, accrued pm-AMM state (SDK 0.2.0). Verify an active market, six-decimal mints, snapshot time and expiry. Use priceFromReserves for spot and estimateSwapOutput as the fee-unaware YES buy-impact probe. Show the four charges, spot, strike distance, term, gross payout and net floor, and reconcile the sum to the accepted on-chain premium. Use exact quoteSwap for the same-lot sale. Extend the model tests with stale adapter and UI reconciliation cases. Return the command outputs and one real devnet quote snapshot.
+
+## P0-J · Integrate the Predict one-tap devnet burner
+
+**Owner and paths.** Copilot, `app/src/wallet/` and browser QA. Starts after #4, parallel with #11. Completes when one new burner uses a funded offer.
+
+**Acceptance.** A fresh incognito browser with no wallet extension goes from “Try live demo” to faucet-funded buying, accepting and exercising. Preserve upstream notice, devnet-only storage and RPC scope, and explicit action confirmation. Test refresh, denied storage or faucet failure, rate limiting and deterministic replay.
+
+> Integrate sparkfun-labs/pm-amm useBurnerWallet and its upstream faucet recipe under app/src/wallet/. Keep its MIT notice, set an app-specific storage key, pin devnet and test collateral at signing and show loading/funding/funded/error states. Reuse the burner signer for simulated buy, accept and exercise; never export or log browser keys. Check a fresh incognito and mobile session without extensions, plus a rate-limited or failed faucet with replay available. Return real devnet signatures and screenshots.
+
+## P0-K · Automate maker quote, reserve funding and reclaim
+
+**Owner and paths.** Codex, `scripts/maker/`. After #4, parallel with #10 and consumes #9's pricing and breakdown schema.
+
+**Acceptance.** The devnet bot creates a live pool-based quote, locks 100% of payout, publishes the component breakdown by confirmed PDA, then reclaims a separate expired offer. Verify capped reserves and count, stale quotes, active no-early-reclaim, restart/retry idempotency, and two separate role public keys. No browser or repo keys.
+
+> Implement a bounded devnet maker loop under scripts/maker/. Use a dedicated local maker signer, a single verified YES mint and the shared quotePutPremium function. Set the accept deadline inside the quote's 30-second freshness window. Simulate and lock the full gross payout before publishing the funded quote and four raw-unit charges by PDA. Reconcile chain state before every retry or restart and include pending funds in caps. Reclaim after accept expiry for open offers and exercise expiry for active offers. Return tests and real devnet fund and expiry-reclaim signatures.
+
+## P0-L · Capture one isolated mainnet USDC round-trip
+
+**Owner and paths.** Codex for dry-run tooling and evidence, builder for the real send, `scripts/video-mainnet/`. Starts after #9, #10 and #11 verify the complete live devnet path.
+
+**Acceptance.** Verify a live eligible market, both programs and the Circle USDC mint. Dry-run and simulate. Use distinct throwaway holder and maker wallets and isolated deployer if needed, with no connection to the public app. Owner records exactly one successful buy, fund, accept, exercise sequence within 5 USDC aggregate capital plus reviewed SOL fees/rent. Verify all receipts and token deltas. Devnet fallback if the gate fails.
+
+> Build the local, dry-run-by-default mainnet video runner in scripts/video-mainnet/. Read the mainnet gate in docs/03-build-plan.md. Verify the cluster by genesis hash, executable program IDs, live eligible pm-AMM market, Circle USDC and transferable YES. Require two distinct throwaway role wallets, cap aggregate funding at 5 USDC, report SOL fees and rent and simulate each transaction. After the owner runs the real buy → fund → accept → exercise once, verify all four signatures and exact token deltas. Label the clip Mainnet / real USDC; keep the public app and maker demo on devnet. Use documented devnet fallback if a gate fails.
