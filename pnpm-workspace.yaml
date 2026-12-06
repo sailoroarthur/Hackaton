@@ -2,6 +2,8 @@ packages:
   - app
   - keeper
   - scripts
+overrides:
+  '@anchor-lang/core>@solana/web3.js': 1.98.4
 allowBuilds:
   bigint-buffer: false
   bufferutil: false

@@ -1,0 +1,78 @@
+name: Demo page
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "app/**"
+      - "scripts/**"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: github-pages-production
+  cancel-in-progress: false
+
+env:
+  PAGES_ARTIFACT: pages-${{ github.run_id }}-${{ github.run_attempt }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test
+      - run: pnpm build:demo
+      - name: Mark the exact release revision
+        run: printf '%s\n' "$GITHUB_SHA" > app/dist/revision.txt
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          name: ${{ env.PAGES_ARTIFACT }}
+          path: app/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: publish
+        with:
+          artifact_name: ${{ env.PAGES_ARTIFACT }}
+      - name: Verify public deployment
+        env:
+          DEPLOYED_SITE: ${{ steps.publish.outputs.page_url }}
+        shell: bash
+        run: |
+          set -eu
+          for delay in 0 2 5 10 20 40; do
+            if [ "$delay" -gt 0 ]; then sleep "$delay"; fi
+            page_sha=$(curl -fsS --max-time 8 "${DEPLOYED_SITE%/}/revision.txt?sha=$GITHUB_SHA") || continue
+            if [ "$page_sha" = "$GITHUB_SHA" ]; then
+              if curl -fsS --max-time 8 "${DEPLOYED_SITE%/}/" | awk '/<title>Outcome Backstop/{found=1} END {exit !found}'; then
+                exit 0
+              fi
+            fi
+          done
+          echo "The exact revision $GITHUB_SHA did not reach $DEPLOYED_SITE" >&2
+          exit 1
