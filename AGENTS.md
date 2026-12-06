@@ -19,6 +19,6 @@ The public app and bot are devnet-only. All operational keypairs are disposable 
 
 ## Commands and definition of done
 
-Run `pnpm install --frozen-lockfile`, `pnpm build`, `pnpm typecheck`, `pnpm lint`, `pnpm test`, and `pnpm build:demo` with Node 24. Build the program with `cargo build-sbf --manifest-path programs/backstop/Cargo.toml -- --locked`, then run `pnpm test:program` and `pnpm test:maker`.
+Run `pnpm install --frozen-lockfile`, `pnpm build`, `pnpm typecheck`, `pnpm lint`, `pnpm test`, and `pnpm build:demo` with Node 24. Anchor CI uses a legacy SBF build for `pnpm test:program` and tests the optimized sBPFv3 release with `pnpm test:maker` on Agave 4.4.2. See the [build command](README.md#run) for the devnet binary.
 
 Issue acceptance criteria and CI pass. Premium changes include breakdown, boundary and reconciliation tests. Chain changes include reproducible devnet receipts. Browser changes are checked in a clean desktop and mobile viewport with a fresh burner, faucet failure and labeled replay. The video distinguishes sample, local tests and devnet footage. Every shipped capability in the submission is supported by the release or its evidence.

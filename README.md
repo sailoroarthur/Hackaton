@@ -33,25 +33,30 @@ The funded offer accounts and vaults persist with the maker machine offline. Inv
 
 ## Run
 
-Use Node 24 and the pinned pnpm and Agave versions. Obtain all signers from a disposable directory outside this repository.
+Use Node 24 and the pinned pnpm version. For devnet builds, use an sBPFv3-capable `cargo-build-sbf` with platform tools v1.57 and Agave 4.4.2. Keep disposable signers outside the repository.
 
 ```bash
 pnpm install --frozen-lockfile
 pnpm dev:demo
 pnpm build:demo
 pnpm test
-cargo build-sbf --manifest-path programs/backstop/Cargo.toml -- --locked
-pnpm test:program
+cargo build-sbf --arch v0 --sbf-out-dir target/sbfv0 \
+  --manifest-path programs/backstop/Cargo.toml -- --locked
+BACKSTOP_SO=target/sbfv0/backstop.so pnpm test:program
 ```
 
+The Anchor CI workflow builds a separate sBPFv3 release, checks its ELF header and tests it on the Agave validator. Set `BACKSTOP_SO` to that artifact, or build it locally with an sBPFv3 toolchain.
+
 ```bash
+cargo build-sbf --arch v3 --tools-version v1.57 --optimize-size \
+  --features no-log-ix-name --manifest-path programs/backstop/Cargo.toml -- --locked
 export BACKSTOP_KEYS_DIR=/path/to/disposable-devnet-keys
 pnpm deploy:devnet --check
 pnpm deploy:devnet
 BACKSTOP_EVIDENCE=/tmp/backstop-evidence.json pnpm smoke:devnet
 ```
 
-The deploy and smoke commands check the devnet genesis. See the [maker runbook](scripts/maker/README.md) for inventory setup, refill and reclaim. The smoke fixture option `--yes-fixture` is labeled separately from an actual pm-AMM market.
+The deploy and smoke commands check the devnet genesis. Deploy allocates the binary length plus 15% upgrade space. The budget check includes program rent, staging write fees, the smoke balance and six maker offers. See the [maker runbook](scripts/maker/README.md) for inventory setup, refill and reclaim. The smoke fixture option `--yes-fixture` is labeled separately from an actual pm-AMM market.
 
 ## What was built during the hackathon
 
