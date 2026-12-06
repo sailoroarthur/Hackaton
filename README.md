@@ -1,40 +1,32 @@
 # Outcome Backstop
 
-**Lock a price floor on your YES position. Keep the upside.**
+**Lock a price floor on YES. Keep the upside.**
 
-Outcome Backstop is a Solana hackathon project for a protective put on a fixed lot of YES tokens. Before an event or resolution, a holder can pay a premium for the right to sell that lot at a fixed strike until expiry. The maker reserves the full payout first. If the market price rises, the holder can keep the position and its upside, less the premium. If it falls below the strike, exercising transfers the YES tokens to the maker and pays the holder in the same transaction.
+A prediction trader can hold a long YES position ahead of an event and still face a sharp loss if the market price falls before they are ready to exit. Outcome Backstop is a protective put on a fixed lot of YES. A maker funds the full strike payout in advance. The trader pays a premium for the right to sell the lot at that strike before expiry and keeps any upside while holding YES.
 
-**Current status.** The research, specification, payoff reference and unit-tested premium model are in this repo. The Anchor program, live pool adapter, burner flow, maker bot and transaction-backed video are sprint deliverables. The public app is planned for devnet. The mainnet round-trip is a separate video take with throwaway wallets.
+Solana makes the original prediction token transferable and lets the Anchor program deliver the exact YES lot to the maker and release the strike collateral to the holder in one atomic transaction.
 
-## Demo payoff
+## Example · replay
 
-Illustrative case: 100 YES cost 60 mUSDC. The sale quote falls to 8. Without protection the loss is 52. With a 35 mUSDC gross floor and a 5 mUSDC premium, exercise returns 30 after premium, for a loss of 30 before network fees. The app will show these amounts from real offer and quote data in live mode and label sample figures in replay.
-
-## Hackathon plan
-
-1. [Phase 0 · Research](docs/00-research.md)
-2. [Phase 1 · Decision](docs/01-decision.md)
-3. [Phase 2 · Product and pricing specification](docs/02-spec.md)
-4. [Phase 3 · Build plan](docs/03-build-plan.md) and [agent prompts](docs/03-task-board.md)
-5. [Phase 4 · Submission and video](docs/04-submission.md)
+The same 100 YES cost 60 mUSDC. The market quote falls to 8. An unprotected sale loses 52. Exercising at a 35 gross floor after a 5 premium returns 30 net, for a loss of 30 before network fees. These are sample amounts. A higher market price can make holding or selling at the market preferable to exercising.
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-    P[Predict pm-AMM] -->|Pool state| B[Maker bot and pricing]
-    B -->|Full payout| V[Anchor put vault]
-    P -->|YES| T[Devnet burner wallet]
-    T -->|Accept and exercise| V
-    V -->|Atomic YES for collateral| T
-    A[React payoff UI] -->|Offer, quote and receipts| R[Solana devnet RPC]
-    R --> P
-    R --> V
+    P[Predict pm-AMM] -->|YES via a devnet trade| H[Holder]
+    P -->|Pool state and trade quotes| Q[Premium model]
+    Q -->|Priced put terms| M[Maker]
+    M -->|Full fixed payout| V[Anchor offer PDA and token vault]
+    H -->|Premium and signed exercise| V
+    V -->|Atomic exercise payout| H
+    V -->|Atomic delivery of YES| M
+    V -->|Reclaim after expiry| M
 ```
 
-## Local checks
+## Run
 
-Use Node 24 and the pnpm version pinned in `package.json`.
+Use Node 24, pnpm pinned in `package.json`, and Agave v2.3.13. The chain workflow compiles the Anchor program and runs LiteSVM lifecycle tests.
 
 ```bash
 pnpm install --frozen-lockfile
@@ -42,10 +34,23 @@ pnpm build
 pnpm typecheck
 pnpm lint
 pnpm test
+cargo build-sbf --manifest-path programs/backstop/Cargo.toml -- --locked
+pnpm test:program
 ```
 
-## What’s new and what we reuse
+For the headless devnet run, put distinct disposable keypairs named `deployer.json`, `maker.json`, `holder.json`, and `mover.json` outside the repository. The deployer needs devnet SOL for rent and transaction fees. The program at the declared ID must already be deployed. A new deployment under a different public key requires updating the Anchor config, Rust declaration and client constant together.
 
-New hackathon work includes the protective-put escrow and atomic exercise, live-pool premium model and itemized price display, maker quote/fund/reclaim automation, and same-lot protected/unprotected comparison and receipts. The reference math is already in the repo. Update the shipped list and add verified app, build, buy, fund, accept, exercise and reclaim links before submission. Add mainnet receipts only if the separate clip is recorded.
+```bash
+BACKSTOP_KEYS_DIR=/path/to/disposable-devnet-keys pnpm smoke:devnet --faucet-only
+BACKSTOP_KEYS_DIR=/path/to/disposable-devnet-keys BACKSTOP_EVIDENCE=/tmp/backstop-evidence.json pnpm smoke:devnet
+```
 
-This project is [MIT](LICENSE) and builds on the open-source, MIT-licensed [Predict pm-AMM by sparkfun-labs](https://github.com/sparkfun-labs/pm-amm). The upstream project provides the AMM program and curve, creation and resolution flow, outcome mints, TypeScript SDK and math, exact quote helpers, devnet faucet and burner-wallet kit. Anchor and the Solana SDKs are also upstream components.
+The live runner uses real devnet pm-AMM trades and the project's on-chain exercise. The `--yes-fixture` fallback uses a locally controlled devnet SPL mint with a **replay** price scenario. It never presents the fixture as a pm-AMM fill. See [evidence and current limits](docs/05-evidence.md) for verified results. The public browser, one-tap burner and pre-funded maker inventory are separate release gates. The premium model uses a deterministic demo price rule. The contract is scoped to a full lot and two six-decimal legacy SPL mints. It has no automatic exercise.
+
+## Hackathon work and credits
+
+New in this hackathon: the Anchor escrow with fund, accept, exercise, reclaim and cancel, the premium and payoff math, lifecycle tests, and the devnet integration runner. The release scope and actual receipts are recorded separately.
+
+Outcome Backstop is [MIT](LICENSE) and integrates [Predict pm-AMM by sparkfun-labs](https://github.com/sparkfun-labs/pm-amm), also MIT. Predict provides the AMM, market and curve, creator resolution, outcome mints, TypeScript SDK and math, quote helpers and devnet faucet. The [upstream helper and license](scripts/pm-amm/) are preserved in the repo.
+
+[Submission copy and recording checklist](docs/04-submission.md) · [Integration and task order](docs/03-build-plan.md) · [GitHub issues](https://github.com/sailoroarthur/Hackaton/issues)

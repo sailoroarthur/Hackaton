@@ -1,45 +1,54 @@
-# Phase 4 · Submission assets
+# Outcome Backstop · Submission kit
 
-Draft copy for the completed prototype. Replace bracketed evidence fields and include only features verified in the release.
+Submit to the **Perps and Prediction Markets main track** today, using the verified build and evidence available. The [submission page](https://hackathons.solana.com/hackathons/perps-and-prediction-markets/submit) requires sign-in. The official close is Tue 8 Dec at 18:00 Brasília, and the organizer accepts edits until close.
 
-## Title and tagline
+## Form copy
 
-**Outcome Backstop**
+| Field | Value |
+|---|---|
+| Project name | Outcome Backstop |
+| Tagline | Lock a price floor on YES. Keep the upside. |
+| Track | Perps and Prediction Markets · Main track |
+| Category, if shown | Prediction Markets |
+| Repository | https://github.com/sailoroarthur/Hackaton |
+| Live demo | Use the verified public Outcome Backstop URL when published. Leave blank if only the local executable demo is available. |
+| Video | Paste the public or unlisted URL of the actual recording. |
+| Team or social fields, if shown | Use the registered builder's actual profile and solo team. |
 
-**Lock a price floor on your YES position. Keep the upside.**
+**Description to paste**
 
-## Full submission description
-
-> A prediction trader holds YES ahead of a decisive event. The market still quotes a price, but it can reprice before the trader is ready to leave. Outcome Backstop offers a protective put on a fixed lot. Pay a premium once and lock in the right to sell that lot at a fixed strike until expiry. Hold the tokens when their upside is worth more. Exercise if the floor is more valuable.
+> A trader who owns YES tokens can still be right about the eventual outcome and take a large loss if they need to exit after a price drop. Outcome Backstop gives that trader a protective put on a fixed lot of YES. The maker reserves the entire payout in a Solana vault. The trader pays a premium for the right to sell at the fixed strike before expiry, and can keep the tokens and their upside while holding them.
 >
-> A maker bot derives the premium from live Predict pm-AMM reserves, strike distance, lot impact and time to expiry, then reserves the full collateral payout before acceptance. The UI explains the charge and compares the same position's unprotected loss with gross exercise proceeds and net protected P&L after premium. A trader can try the devnet flow in one tap with an automatically funded burner.
+> On exercise, an Anchor program atomically sends the YES lot to the maker and the reserved collateral to the trader. The same transaction either completes both transfers or rolls them back. The payoff comparison shows the unprotected loss, gross exercise payout, and net protected loss after premium on the same lot.
 >
-> On Solana, the existing YES position is a transferable SPL token. Backstop's Anchor program exchanges the lot for the maker's reserved collateral in one atomic exercise. The app uses test assets on devnet. [If recorded: The short video also shows one separately labeled mainnet settlement with native USDC and throwaway wallets.]
->
-> New for this hackathon: the fully funded protective-put escrow and atomic exercise, the live-pool premium model and itemized display, the maker quote/fund/reclaim bot, and the same-lot payoff and receipt experience. The MIT-licensed open-source **sparkfun-labs/pm-amm** project provides the prediction market, creator resolution, curve and outcome mints, SDK/math and exact quote helpers, faucet and burner-wallet kit. The program also uses Anchor and the Solana SDKs.
->
-> Devnet app [verified URL] · Code [public repo] · Video [verified link] · Exercise receipt [confirmed devnet URL] · [If recorded: mainnet clip receipt]
+> New for the hackathon: the five-instruction Anchor put escrow, its lifecycle tests and transaction client, the pm-AMM premium model, and the devnet smoke runner. The project reuses MIT-licensed Predict pm-AMM from sparkfun-labs, including the on-chain curve and market, outcome mints, SDK, exact quote helpers, and devnet faucet. Any replay or locally controlled token fixture is identified in the evidence.
 
-## 90-second video
+Add this sentence only when a verified receipt exists: “The linked Solana devnet exercise receipt shows both token transfers and the before-and-after balances.” Mention the live browser or funded maker inventory only if confirmed. Select the sponsor bounty only when the actual submission uses real pm-AMM as a core working path and includes the required evidence.
 
-Use the same lot, entry cost and timestamp for both sides of the opening comparison. The numbers below are sample amounts. Replace them with actual devnet values or visibly label the shot “Illustrative scenario”. Identify the controlled devnet price move and the builder-controlled role wallets.
+## 90-second voiceover and shot list
 
-| Time | Shot | Voice |
+The default cut can be recorded with the README and local test evidence. If the devnet path passes, replace the local verification segment with its alternate audio and actual explorer receipts. Keep the on-screen labels `REPLAY • SAMPLE AMOUNTS`, `LOCAL TEST` or `DEVNET • TEST ASSETS` visible where they apply.
+
+| Time | Shot | Say verbatim |
 |---|---|---|
-| 0–5s | Split screen on the same 100 YES after a price drop. Show **unprotected loss 52** beside **protected payout 35 gross**. Sample or devnet badge stays visible. | “Same YES position, same drop. With a price floor, this lot still pays thirty-five on exercise.” |
-| 5–12s | Show entry 60, current quote 8, premium 5, gross floor 35 and net protected loss 30. | “An unprotected sale loses fifty-two. With the put, the net loss is thirty after the premium, before network fees.” |
-| 12–20s | Move the scenario price above the strike and highlight “Keep YES”. Leave the term and premium visible. | “If YES rises instead, keep the position and its upside. The premium is the cost of that choice.” |
-| 20–33s | Fresh-browser “Try live demo”; show the maker bot's premium components and funded offer. | “One tap opens the devnet demo. The maker prices the put from pool state, strike and time, and funds the entire payout first.” |
-| 33–50s | Show devnet buy, accept and exercise with the correct wallet and pending/confirmed state. | “Buy YES, accept the protection, then exercise before expiry. Solana sends YES to the maker and collateral to the holder together.” |
-| 50–65s | Open devnet explorer, highlight both token deltas. Flash a separate expired-offer reclaim receipt if verified. | “Both legs are confirmed in this transaction. The maker can recover unused collateral after the offer expires.” |
-| 65–82s | Clearly labeled mainnet take showing real USDC, buy/fund/accept/exercise and linked exercise receipt. If the gate fails, use a clearly labeled devnet receipt recap. | Mainnet: “Here’s one small settlement using real USDC, run separately with throwaway wallets.” Fallback: “The devnet receipt records the exact YES and collateral amounts.” |
-| 82–90s | Close on the devnet URL and repo. Credit sparkfun-labs/pm-amm on screen. | “Outcome Backstop. Lock a price floor on YES and keep the upside.” |
+| 0–5s | Split screen on the same 100 YES after a price drop: **52 loss without put** and **35 gross payout with put**. | “Same YES lot. Same price drop. The floor changes the outcome.” |
+| 5–20s | Highlight the entry cost 60, sale quote 8, premium 5, floor 35, net payout 30. | “This lot cost sixty. After the drop, selling it returns eight, for a loss of fifty-two. With the put, exercise returns thirty-five. Subtract the five premium and the protected loss is thirty, before network fees.” |
+| 20–32s | Change the illustrative quote to 80. Highlight Hold YES and the expiry. | “If YES goes up instead, the holder can keep the position. The premium is the cost of keeping that choice through the exercise deadline.” |
+| 32–49s | Trace Maker → Vault → Holder on the architecture diagram. Show funding and acceptance identifiers only if verified. | “Before acceptance, a separate maker posts the full payout. The trader pays the premium to lock the strike. The maker can recover unused funds after expiry.” |
+| 49–68s | Show the passing local lifecycle test output and both asserted deltas. Or use the verified devnet exercise receipt and highlight the two SPL transfers. | Local: “This program test checks the exact balance changes. YES leaves the trader and collateral enters the trader’s account. It also checks that a failed collateral transfer rolls back the YES transfer.” Devnet alternate: “These are both legs in one confirmed devnet transaction. The holder sent the exact YES lot and received the fixed payout. The maker received the lot and the vault released the collateral.” |
+| 68–82s | Show the premium breakdown in the source or live app, and the SparkFun Labs dependency credit. | “The premium reference uses market price, a trade-impact probe, strike distance, time and funding carry. Predict pm-AMM provides the underlying market and the SDK.” |
+| 82–90s | End card with Outcome Backstop and the working repo or app URL. | “Outcome Backstop. Lock a price floor on YES. Keep the upside.” |
 
-## Final six-hour checklist
+## Recording checklist
 
-- **06:00** Feature freeze. Check CI, served SHA, offer supply and confirmed fund, buy, accept, exercise and expiry reclaim receipts.
-- **07:00** Incognito and mobile checks. Use a fresh burner, test faucet failure/replay, confirm premium terms and every explorer link.
-- **08:00** Export and upload. Verify 90 seconds, first-20-second payoff, devnet/mainnet labels, captions and unauthenticated playback.
-- **09:00** Confirm README, public repo, open-source attribution and truthful new-work summary. Remove unused evidence placeholders. Mainnet remains a video-only capture.
-- **10:00** Submit the actual evidence links via the [official event page](https://hackathons.solana.com/hackathons/perps-and-prediction-markets). Save confirmation and reopen the entry.
-- **11:00** Check every link and saved entry before noon Brasília. Portal edits close at 18:00 Brasília.
+1. Set 1920×1080 and large browser or terminal text. Disable alerts and keep all keypair contents and private paths off-screen.
+2. Film and label the sample opening. Hold each number long enough to read. Keep the four prices in the table internally consistent.
+3. Capture fresh passing test output. If devnet ran, open the exercise explorer entry and show payer, mint, both transfer directions and before/after data. Keep the staged price move labeled.
+4. Record the voiceover word for word. Choose the local or devnet alternative based on evidence. Trim to 90 seconds and add captions.
+5. Upload public or unlisted. Open the finished watch page in an incognito window before pasting its link.
+
+## Portal checklist
+
+1. Sign in and register at the [official submission form](https://hackathons.solana.com/hackathons/perps-and-prediction-markets/submit).
+2. Paste the project name, tagline and description. Use the main track and verified links. The public repo is sufficient for the organizer's minimum of one link.
+3. Click **Submit** today, reopen the saved entry, and keep the confirmation. Add any later-verified links by Tue 8 Dec at 18:00 Brasília.
