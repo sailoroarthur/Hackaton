@@ -107,7 +107,9 @@ function release(name, accounts) {
 export const cancelOffer = (accounts) => release("cancel", accounts);
 export const reclaimOffer = (accounts) => release("reclaim", accounts);
 
-export function decodeOffer(data) {
+export function decodeOffer(rawData) {
+  const data = Buffer.from(rawData);
+  if (data.length < 186) throw new Error("Truncated offer account");
   if (!discriminator("account", "Offer").equals(data.subarray(0, 8))) {
     throw new Error("Unexpected offer discriminator");
   }

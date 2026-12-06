@@ -167,8 +167,14 @@ test("fund rejects bad amounts, expiry, decimals, alias mints, vault substitutio
 });
 
 test("accept rejects wrong token accounts, too small a lot, expiry and a second acceptance", () => {
-  const { holder, accounts, terms, ok, reject, at } = fixture();
+  const { maker, holder, accounts, terms, ok, reject, at } = fixture();
   ok(fundOffer(accounts, terms));
+  reject(acceptOffer({
+    ...accounts,
+    holder: maker.publicKey,
+    holderYes: accounts.makerYes,
+    holderCollateral: accounts.makerCollateral,
+  }), /SameParty/, maker);
   reject(acceptOffer({ ...accounts, holderYes: accounts.holderCollateral }), /ConstraintTokenMint/, holder);
   reject(acceptOffer({ ...accounts, holderYes: accounts.outsiderYes }), /ConstraintTokenOwner/, holder);
   ok(createTransferCheckedInstruction(accounts.holderYes, accounts.yesMint, accounts.makerYes, holder.publicKey, 1n, 6), holder);
@@ -229,4 +235,21 @@ test("reclaim waits for the applicable deadline for open and active offers and c
     assert.equal(decodeOffer(vm.getAccount(accounts.offer).data).state, "reclaimed");
     reject(reclaimOffer(accounts), /AccountNotInitialized|WrongState/);
   }
+});
+
+
+test("accept and exercise fail closed if the vault is underfunded in an injected test state", () => {
+  const { vm, holder, accounts, terms, ok, reject, balance } = fixture();
+  ok(fundOffer(accounts, terms));
+  const vault = vm.getAccount(accounts.vault);
+  const full = Buffer.from(vault.data);
+  const short = Buffer.from(full);
+  short.writeBigUInt64LE(terms.payout - 1n, 64);
+  vm.setAccount(accounts.vault, { ...vault, data: short });
+  reject(acceptOffer(accounts), /Underfunded/, holder);
+  vm.setAccount(accounts.vault, { ...vault, data: full });
+  ok(acceptOffer(accounts), holder);
+  vm.setAccount(accounts.vault, { ...vault, data: short });
+  reject(exerciseOffer(accounts), /Underfunded/, holder);
+  assert.equal(balance(accounts.holderYes), terms.lot);
 });
