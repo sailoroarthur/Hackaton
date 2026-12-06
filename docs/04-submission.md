@@ -3,7 +3,7 @@
 [Official submission form](https://hackathons.solana.com/hackathons/perps-and-prediction-markets/submit). Submit today. Edits close Tue 8 Dec at 18:00 Brasília.
 
 <!-- backstop-release:start -->
-The published app is in **REPLAY**. Use the REPLAY copy and script. The LIVE copy applies after the release command verifies deployment, exercise, and public Pages.
+The submitted app is **REPLAY - illustrative prices**. Use the REPLAY form copy. The LIVE template is reserved for a future verified public release.
 <!-- backstop-release:end -->
 
 ## Form copy · REPLAY
@@ -23,11 +23,13 @@ The published app is in **REPLAY**. Use the REPLAY copy and script. The LIVE cop
 
 > Outcome Backstop is a protective put on a fixed lot of YES prediction tokens. A maker reserves the full payout in a Solana vault. The trader pays a premium for the right to sell at a fixed strike before expiry and keeps the upside while holding YES. Exercise delivers the YES lot to the maker and collateral to the trader in one atomic transaction.
 >
-> Built during the hackathon: an Anchor escrow with fund, accept, exercise, reclaim and cancel; a maker refill and reclaim tool; a premium breakdown from confirmed, accrued pm-AMM state; and a browser demo comparing the same lot with and without the floor. The project reuses the MIT-licensed Predict pm-AMM program, SDK, quote helpers and devnet burner kit from sparkfun-labs.
+> We built the Anchor escrow, maker inventory tool, premium model, and same-lot payoff demo during the hackathon. The pricing model uses the MIT-licensed Predict pm-AMM SDK and quote helpers from sparkfun-labs. The repository also includes its devnet burner kit.
 >
-> Limitations: the published demonstration is labeled REPLAY. Settlement and inventory were exercised locally, and the devnet premium quote was read-only. Replay numbers are illustrative. The public Backstop devnet round-trip is pending funding and verification.
+> Limitations: the public demo is labeled REPLAY and uses illustrative prices. Settlement and inventory were verified on a local validator. The separate premium quote uses read-only Predict devnet pool data. Public devnet trading and exercise remain unverified.
 
 ## Form copy · LIVE
+
+Use this template once public devnet execution is verified.
 
 | Field | Value |
 |---|---|
@@ -50,7 +52,7 @@ The published app is in **REPLAY**. Use the REPLAY copy and script. The LIVE cop
 
 ## 90-second video · REPLAY
 
-| Time | Shot | Word-for-word voiceover |
+| Time | Shot | Word-for-word on-screen captions |
 |---|---|---|
 | 0–5s | Show the same YES lot on both sides with REPLAY visible. | “Same YES lot, same price drop. Watch what a price floor changes.” |
 | 5–20s | Start with the 100-YES replay offer. Highlight entry 60, quote 8, payout 35 and premium 5. | “This lot cost sixty. At a sale quote of eight, the loss is fifty-two. Exercising at thirty-five, after a five-unit premium, brings the protected loss down to thirty before network fees.” |
@@ -74,7 +76,7 @@ The published app is in **REPLAY**. Use the REPLAY copy and script. The LIVE cop
 
 ## Recording and submission
 
-1. Record at 1080p. Use large numbers, show mode and cluster badges, and keep keys and private paths off-screen.
+1. Record the REPLAY demo at 1280×720. Use large numbers, show mode and cluster badges, and keep keys and private paths off-screen.
 2. Follow the matching timeline. Keep the first comparison within five seconds. For LIVE, use a verified exercise receipt and both actual balance deltas. For REPLAY, show local tests and label the sample prices.
 3. Trim to 90 seconds, add captions, upload public or unlisted, and check the watch link in a signed-out window.
 4. Sign in to the submission form, paste the fields and choose the matching copy. The public repo meets the one-link minimum. Add the video when uploaded.

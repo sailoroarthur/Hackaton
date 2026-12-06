@@ -222,7 +222,7 @@ function App() {
           <span className="brand-mark" aria-hidden="true"><span /></span>
           Outcome Backstop
         </a>
-        <span className={isLive ? "mode mode-live" : "mode"}><span className="dot" />{isLive ? "LIVE · SOLANA DEVNET" : "REPLAY · LOCAL PROOF"}</span>
+        <span className={isLive ? "mode mode-live" : "mode"}><span className="dot" />{isLive ? "LIVE · SOLANA DEVNET" : "REPLAY - illustrative prices"}</span>
       </header>
       <main>
         <section className="hero" aria-labelledby="title">
@@ -232,10 +232,10 @@ function App() {
           </div>
           <div className="hero-actions">
             {!started && <button className="primary try" type="button" onClick={() => setStarted(true)}>
-              Try live demo <span aria-hidden="true">↗</span>
+              {isLive ? "Try live demo" : "Try live demo (REPLAY)"} <span aria-hidden="true">↗</span>
             </button>}
             <p className="hero-mode">{isLive ? "Test assets only. No wallet extension required." :
-              "The devnet path opens once funded offers are available. Explore the labeled replay now."}</p>
+              "Settlement was verified on a local validator. The separate Predict devnet quote was read-only."}</p>
             {!isLive && <a href={EVIDENCE}>View local test evidence <span aria-hidden="true">↗</span></a>}
           </div>
         </section>
@@ -364,7 +364,7 @@ function App() {
         </div>
       </main>
       <footer>
-        <span>Protective puts on Solana devnet</span>
+        <span>{isLive ? "Protective puts on Solana devnet" : "Protective puts · local validator replay"}</span>
         <a href={PM_AMM}>sparkfun-labs / pm-AMM (MIT)</a>
         <a href={SOURCE}>Source ↗</a>
       </footer>

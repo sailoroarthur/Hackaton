@@ -11,12 +11,10 @@ Solana lets a separate Anchor program exchange existing SPL outcome tokens and r
 [Open Outcome Backstop](https://sailoroarthur.github.io/Hackaton/) · [Verified evidence and limitations](docs/05-evidence.md)
 
 <!-- backstop-release:start -->
-Public release status is **REPLAY**. The devnet deployment and funded inventory are pending funding.
+Public release status is **REPLAY - illustrative prices**. Settlement and maker inventory were verified on a local Solana validator. A separate premium snapshot reads confirmed Predict devnet pool state. Public devnet trading and exercise remain unverified.
 <!-- backstop-release:end -->
 
 **REPLAY** uses a local program test and illustrative prices. The same 100 YES cost 60 test units, the sell quote falls to 8, and the unprotected loss is 52. A 35 gross payout less a 5 premium gives 30 net proceeds and a 30 protected loss before network fees.
-
-**LIVE · DEVNET** is available after a configured Predict test market has a confirmed Backstop deployment and at least one verified, fully funded maker offer. The throwaway burner signs only on devnet. The price-drop control is a scenario. The buy, protection and exercise receipts, when available, are actual devnet transactions.
 
 ## Architecture
 
@@ -33,7 +31,7 @@ flowchart LR
     App[Pages demo] -->|Read offers and receipts| RPC[Solana devnet]
 ```
 
-The funded offer accounts and vaults persist with the maker machine offline. Inventory has finite slots and expiry. The app keeps a replay path available through deployment and RPC outages, depleted inventory, and faucet errors.
+The local inventory test confirms that funded offer accounts and vaults persist on the validator and unused collateral can be reclaimed. The browser replay uses the verified exercise fixture and illustrative market prices.
 
 ## Run
 
@@ -59,7 +57,7 @@ pnpm deploy:devnet --check
 pnpm go-live
 ```
 
-`pnpm go-live` verifies the devnet genesis and prints the exact funding shortfall. It allocates the stripped ELF length, runs the four-transaction smoke, funds two maker offers and publishes after checks pass. The journal in the disposable key directory resumes from finalized transactions and the staging buffer. The host defaults to the existing disposable key directory and Agave installation. For another host, set `BACKSTOP_KEYS_DIR` and `BACKSTOP_SOLANA_BIN`. Use `pnpm test:go-live` for the isolated local fixture and Git publication test. See the [maker runbook](scripts/maker/README.md) for refill and reclaim.
+The future devnet release path is `pnpm go-live`. Its recovery and publication were tested with fixture assets on a local validator and a local Git remote. The devnet preflight reports the funding shortfall without broadcasting a transaction. Use `pnpm test:go-live` to reproduce the local proof. See the [maker runbook](scripts/maker/README.md) for refill and reclaim.
 
 ## What was built during the hackathon
 
@@ -67,7 +65,7 @@ pnpm go-live
 - An accrued-pool premium model, exact sale-quote comparison, and tests for stale observations and reconciliation to the funded premium.
 - A maker inventory tool and a browser flow with a clearly labeled replay, devnet burner, and transaction receipt slots.
 
-Current scope is one configured Predict market with fixed lots, several strikes and expiries, and six-decimal legacy SPL test tokens. Pricing is a demo heuristic. The [evidence log](docs/05-evidence.md) records which operations were verified locally, read on devnet, or confirmed on devnet.
+The replay shows a fixed YES lot with selectable sample strikes and expiries. The pricing model is a demo heuristic. The [evidence log](docs/05-evidence.md) records the local settlement checks and the read-only devnet snapshot.
 
 Outcome Backstop is [MIT](LICENSE). It reuses the MIT-licensed [Predict pm-AMM by sparkfun-labs](https://github.com/sparkfun-labs/pm-amm), including the market and curve, SDK, exact quote helper, faucet and burner code. Upstream notices are preserved.
 

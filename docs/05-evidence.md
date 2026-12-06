@@ -1,7 +1,7 @@
 # Outcome Backstop · Evidence
 
 <!-- backstop-release:start -->
-The public app uses **REPLAY** while deployment awaits devnet SOL. The program is built and tested on a local validator. The disposable fee payer previously showed 0 SOL and the funding check stopped before sending a transaction.
+The submitted Pages app is **REPLAY - illustrative prices**. Settlement and maker inventory were verified on a local validator. The Predict devnet quote was read-only. The last funding check returned 0 SOL, so public devnet trading and exercise remain unverified.
 <!-- backstop-release:end -->
 
 | Check | Result |
@@ -9,7 +9,7 @@ The public app uses **REPLAY** while deployment awaits devnet SOL. The program i
 | Anchor SBF | Eight tests passed across generated IDL compatibility and seven lifecycle cases, covering all five instructions and atomic rollback. [Anchor CI](https://github.com/sailoroarthur/Hackaton/actions/workflows/program.yml) |
 | Devnet collateral | [Finalized faucet claim](https://solscan.io/tx/2rvP9mU1pYnTPX47urcLfN7STtTL3yPNi7VDJiEXtUXudhwn1cFJs22R3q58sHTz9Wg9YkHY8habWy2yG9QSVpCV?cluster=devnet), 1,000 mUSDC. The faucet later responded 429 and three CLI airdrops failed. |
 | Devnet deploy budget | The stripped sBPFv3 ELF is 216,056 bytes. `--max-len 216056` uses that exact capacity. The devnet preflight budget is **0.594183075 SOL** for the program, four smoke transactions on a fresh Predict market and two funded offers. It accounts for the metadata creation fees and credits the exercised vault rent against inventory funding. [Verified sBPFv3 artifact](https://github.com/sailoroarthur/Hackaton/actions/runs/47711489940) |
-| Live premium | Read-only Predict devnet market `13dYqw192U6NuzMvNEzvELoEHg8D8dSL5UxdXNoDmA87`, confirmed slot `530249447`. One YES at a 0.35 mUSDC gross floor for one hour. Spot 0.20, strike distance 0.15, premium 0.160544 mUSDC, fee-adjusted sell 0.194479 mUSDC and net floor 0.189456 mUSDC. No transaction was sent. [Raw quote snapshot](evidence/devnet-premium.json) |
+| Read-only devnet premium | Predict market `13dYqw192U6NuzMvNEzvELoEHg8D8dSL5UxdXNoDmA87`, confirmed slot `530249447`. One YES at a 0.35 mUSDC gross floor for one hour. Spot 0.20, strike distance 0.15, premium 0.160544 mUSDC, fee-adjusted sell 0.194479 mUSDC and net floor 0.189456 mUSDC. [Raw quote snapshot](evidence/devnet-premium.json) |
 | Local maker | Six vaults held their exact gross payouts. Re-running refill created zero duplicates. The test exercised one offer, opened a replacement and reclaimed an expired offer. The sponsored run started the maker at the system account rent minimum. [Local replay evidence](evidence/local-maker.json) · [Sponsored run](evidence/local-maker-sponsored.json) |
 | Browser release | Public revision `51b9113784e322cfc4fe9c809e444dcd060d93b5` completed Protect → Simulate price drop → Exercise with the REPLAY label. At a 390-pixel viewport the results fit without horizontal scrolling. [Public REPLAY app](https://sailoroarthur.github.io/Hackaton/) · [Verified Pages run](https://github.com/sailoroarthur/Hackaton/actions/runs/47709904344) |
 
@@ -39,6 +39,16 @@ PASS release resumed after interruption; second publish preserved the revision
 ```
 
 ## Funding attempts
+
+Close-out CLI retries against devnet each returned `airdrop request failed`. The finalized balance remained 0 SOL.
+
+- Try 1 · 0.5 SOL · rejected.
+- Try 2 · 1 SOL · rejected after 2 seconds of backoff.
+- Try 3 · 0.5 SOL · rejected after 4 seconds of backoff.
+- Try 4 · 1 SOL · rejected after 8 seconds of backoff.
+- Try 5 · 0.5 SOL · rejected after 12 seconds of backoff.
+
+Earlier results:
 
 - CLI 0.5 SOL returned `airdrop request failed`.
 - CLI 1 SOL after four seconds returned `airdrop request failed`.
