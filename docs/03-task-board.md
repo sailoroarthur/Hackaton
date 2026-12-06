@@ -1,6 +1,6 @@
 # Phase 3 · Task board and exact agent prompts
 
-Start [#1](https://github.com/sailoroarthur/Hackaton/issues/1) and [#2](https://github.com/sailoroarthur/Hackaton/issues/2) in parallel. [#4](https://github.com/sailoroarthur/Hackaton/issues/4) proves the devnet lifecycle before live wiring for [#9](https://github.com/sailoroarthur/Hackaton/issues/9), [#10](https://github.com/sailoroarthur/Hackaton/issues/10) and [#11](https://github.com/sailoroarthur/Hackaton/issues/11). Burner and maker run in parallel after the headless evidence. Mainnet, Pyth, keeper, Blink and extra markets are cut for this submission.
+Start with the local Anchor proof in [#2](https://github.com/sailoroarthur/Hackaton/issues/2) and the funding check. While funding is pending, complete read-only pricing [#9](https://github.com/sailoroarthur/Hackaton/issues/9), browser replay [#10](https://github.com/sailoroarthur/Hackaton/issues/10), and local maker inventory [#11](https://github.com/sailoroarthur/Hackaton/issues/11). The funded headless run [#4](https://github.com/sailoroarthur/Hackaton/issues/4) gates LIVE evidence. Mainnet, Pyth, keeper, Blink and extra markets are cut for this submission.
 
 ## P0-A · Prove the Predict devnet YES lifecycle
 

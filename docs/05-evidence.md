@@ -1,24 +1,23 @@
-# Verified evidence
+# Outcome Backstop · Evidence
 
-| Check | Evidence |
+| Check | Result |
 |---|---|
-| Rust program | The [SBF build, seven LiteSVM cases and the generated-IDL client test](https://github.com/sailoroarthur/Hackaton/actions/runs/47704745554) passed. The 260,056-byte CI artifact hash matched before the eight local tests passed. |
-| JavaScript checks | Build, typecheck, lint and seven payoff/premium tests passed locally and in [CI](https://github.com/sailoroarthur/Hackaton/actions/runs/47704745660). |
-| Devnet faucet | [Finalized mUSDC claim](https://solscan.io/tx/2rvP9mU1pYnTPX47urcLfN7STtTL3yPNi7VDJiEXtUXudhwn1cFJs22R3q58sHTz9Wg9YkHY8habWy2yG9QSVpCV?cluster=devnet), 1,000 mUSDC. The faucet skipped SOL and public RPC rejected an airdrop with HTTP 410. |
-| Backstop deployment and round-trip | Deployment preflight measured 0 SOL and an estimated 1.46058105 SOL budget for the staged deploy and smoke. A credit of 2 test SOL covers this estimate. Declared program ID `768L37YQMxcxpUPLirPhkZC9xTGLuQEVrf2jop93uB7o`. |
-| Browser and maker service | Pending successful Task 1 devnet gate. |
+| Anchor SBF | Eight tests passed across generated IDL compatibility and seven lifecycle cases, covering all five instructions and atomic rollback. [Anchor CI](https://github.com/sailoroarthur/Hackaton/actions/workflows/program.yml) |
+| Devnet collateral | [Finalized faucet claim](https://solscan.io/tx/2rvP9mU1pYnTPX47urcLfN7STtTL3yPNi7VDJiEXtUXudhwn1cFJs22R3q58sHTz9Wg9YkHY8habWy2yG9QSVpCV?cluster=devnet), 1,000 mUSDC. The faucet later responded 429 and three CLI airdrops failed. |
+| Devnet deploy budget | The 260,056-byte binary uses a 520,112-byte allocation. At the sampled devnet rent and fee schedule, the planned program, six maker offers and quoted fee budget total **1.352931025 devnet SOL**. The extra 1 SOL margin covers smoke setup and retries. |
+| Backstop devnet state | Program ID `768L37YQMxcxpUPLirPhkZC9xTGLuQEVrf2jop93uB7o`. Deployment and exercise verification await SOL in the disposable fee payer `HFgkd5fpqoKAaYkVnbyTEFYPqQ2eHGDuYDUcrYf217bc`. |
+| Live premium | Read-only Predict devnet market `13dYqw192U6NuzMvNEzvELoEHg8D8dSL5UxdXNoDmA87`, confirmed slot `530249447`. One YES at a 0.35 mUSDC gross floor for one hour. Spot 0.20, strike distance 0.15, premium 0.160544 mUSDC, fee-adjusted sell 0.194479 mUSDC and net floor 0.189456 mUSDC. No transaction was sent. [Raw quote snapshot](evidence/devnet-premium.json) |
+| Local maker | Six vaults held their exact gross payouts. Re-running refill created zero duplicates. The test exercised one offer, opened a replacement and reclaimed an expired offer. The sponsored run started the maker at the system account rent minimum. [Local replay evidence](evidence/local-maker.json) · [Sponsored run](evidence/local-maker-sponsored.json) |
+| Browser release | [Public REPLAY app](https://sailoroarthur.github.io/Hackaton/) · [Pages build and release](https://github.com/sailoroarthur/Hackaton/actions/workflows/pages.yml) |
 
-Disposable devnet fee payer `HFgkd5fpqoKAaYkVnbyTEFYPqQ2eHGDuYDUcrYf217bc`. Local test token and replay price fixtures are illustrative. The recorded faucet receipt proves test collateral funding only. After devnet funding, execute `pnpm deploy:devnet` followed by `pnpm smoke:devnet` with the disposable keys directory configured.
+## REPLAY · Local settlement
 
-
-## Local exercise balances
-
-These are LiteSVM fixture balances, shown in display units. The atomic test also forces a frozen payout destination and checks that YES delivery rolls back.
-
-| Token account | Before exercise | After exercise |
+| Account | Before exercise | After exercise |
 |---|---:|---:|
 | Holder YES | 100 | 0 |
 | Maker YES | 0 | 100 |
 | Holder test collateral | 5 | 40 |
+| Maker test collateral | 65 | 65 |
+| Vault escrow | 35 | 0 |
 
-The buyer had already paid the 5-unit premium before the first column. This is local execution evidence. It has no devnet explorer receipt.
+The 5-unit premium was paid before this snapshot. The separate 60 entry and 8 sale quote are scenario values used in the replay. The program test forced a failed collateral transfer and verified rollback of the YES delivery. Local receipts have no public Solscan links.
